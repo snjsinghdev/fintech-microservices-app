@@ -1,0 +1,570 @@
+{
+  "formType": "credit-card",
+  "version": "1.0.0",
+  "fields": [
+    {
+      "fieldGroupClassName": "formly-section",
+      "fieldGroup": [
+        {
+          "type": "stepper",
+          "fieldGroup": [
+            {
+              "templateOptions": {
+                "label": "Personal Information"
+              },
+              "fieldGroup": [
+                {
+                  "className": "formly-row",
+                  "fieldGroup": [
+                    {
+                      "key": "firstName",
+                      "type": "input",
+                      "className": "formly-col-6",
+                      "templateOptions": {
+                        "label": "First Name",
+                        "required": true,
+                        "minLength": 2
+                      }
+                    },
+                    {
+                      "key": "lastName",
+                      "type": "input",
+                      "className": "formly-col-6",
+                      "templateOptions": {
+                        "label": "Last Name",
+                        "required": true
+                      }
+                    }
+                  ]
+                },
+                {
+                  "className": "formly-row",
+                  "fieldGroup": [
+                    {
+                      "key": "dateOfBirth",
+                      "type": "datepicker",
+                      "className": "formly-col-4",
+                      "templateOptions": {
+                        "label": "Date of Birth",
+                        "required": true
+                      }
+                    },
+                    {
+                      "key": "ssn",
+                      "type": "input",
+                      "className": "formly-col-4",
+                      "templateOptions": {
+                        "label": "SSN",
+                        "required": true,
+                        "pattern": "^\\d{3}-\\d{2}-\\d{4}$"
+                      }
+                    },
+                    {
+                      "key": "phoneNumber",
+                      "type": "input",
+                      "className": "formly-col-4",
+                      "templateOptions": {
+                        "label": "Phone Number",
+                        "required": true
+                      }
+                    }
+                  ]
+                },
+                {
+                  "key": "email",
+                  "type": "input",
+                  "templateOptions": {
+                    "label": "Email",
+                    "required": true,
+                    "type": "email"
+                  }
+                }
+              ]
+            },
+            {
+              "templateOptions": {
+                "label": "Address"
+              },
+              "fieldGroup": [
+                {
+                  "key": "streetAddress",
+                  "type": "input",
+                  "templateOptions": {
+                    "label": "Street Address",
+                    "required": true
+                  }
+                },
+                {
+                  "className": "formly-row",
+                  "fieldGroup": [
+                    {
+                      "key": "city",
+                      "type": "input",
+                      "className": "formly-col-4",
+                      "templateOptions": {
+                        "label": "City",
+                        "required": true
+                      }
+                    },
+                    {
+                      "key": "state",
+                      "type": "select",
+                      "className": "formly-col-4",
+                      "templateOptions": {
+                        "label": "State",
+                        "required": true,
+                        "options": [
+                          { "label": "California", "value": "CA" },
+                          { "label": "New York", "value": "NY" },
+                          { "label": "Texas", "value": "TX" }
+                        ]
+                      }
+                    },
+                    {
+                      "key": "zipCode",
+                      "type": "input",
+                      "className": "formly-col-4",
+                      "templateOptions": {
+                        "label": "ZIP Code",
+                        "required": true,
+                        "pattern": "^\\d{5}$"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "className": "formly-row",
+                  "fieldGroup": [
+                    {
+                      "key": "residenceType",
+                      "type": "select",
+                      "className": "formly-col-6",
+                      "templateOptions": {
+                        "label": "Residence Type",
+                        "options": [
+                          { "label": "Own", "value": "Own" },
+                          { "label": "Rent", "value": "Rent" }
+                        ]
+                      }
+                    },
+                    {
+                      "key": "yearsAtAddress",
+                      "type": "input",
+                      "className": "formly-col-6",
+                      "templateOptions": {
+                        "label": "Years at Address",
+                        "type": "number",
+                        "min": 0
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "templateOptions": {
+                "label": "Employment & Income"
+              },
+              "fieldGroup": [
+                {
+                  "className": "formly-row",
+                  "fieldGroup": [
+                    {
+                      "key": "employmentStatus",
+                      "type": "select",
+                      "className": "formly-col-6",
+                      "templateOptions": {
+                        "label": "Employment Status",
+                        "required": true,
+                        "options": [
+                          { "label": "Employed", "value": "Employed" },
+                          { "label": "Self-Employed", "value": "Self-Employed" },
+                          { "label": "Retired", "value": "Retired" }
+                        ]
+                      }
+                    },
+                    {
+                      "key": "annualIncome",
+                      "type": "input",
+                      "className": "formly-col-6",
+                      "templateOptions": {
+                        "label": "Annual Income",
+                        "type": "number",
+                        "required": true,
+                        "min": 0,
+                        "addonLeft": { "text": "$" }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "className": "formly-row",
+                  "fieldGroup": [
+                    {
+                      "key": "employerName",
+                      "type": "input",
+                      "className": "formly-col-6",
+                      "templateOptions": {
+                        "label": "Employer Name"
+                      }
+                    },
+                    {
+                      "key": "jobTitle",
+                      "type": "input",
+                      "className": "formly-col-6",
+                      "templateOptions": {
+                        "label": "Job Title"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "key": "yearsAtJob",
+                  "type": "input",
+                  "templateOptions": {
+                    "label": "Years at Current Job",
+                    "type": "number",
+                    "min": 0
+                  }
+                }
+              ]
+            },
+            {
+              "templateOptions": {
+                "label": "Financial Information"
+              },
+              "fieldGroup": [
+                {
+                  "className": "formly-row",
+                  "fieldGroup": [
+                    {
+                      "key": "creditScore",
+                      "type": "input",
+                      "className": "formly-col-6",
+                      "templateOptions": {
+                        "label": "Credit Score (if known)",
+                        "type": "number",
+                        "min": 300,
+                        "max": 850
+                      }
+                    },
+                    {
+                      "key": "monthlyHousingPayment",
+                      "type": "input",
+                      "className": "formly-col-6",
+                      "templateOptions": {
+                        "label": "Monthly Housing Payment",
+                        "type": "number",
+                        "min": 0,
+                        "addonLeft": { "text": "$" }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "className": "formly-row",
+                  "fieldGroup": [
+                    {
+                      "key": "otherMonthlyDebtPayments",
+                      "type": "input",
+                      "className": "formly-col-6",
+                      "templateOptions": {
+                        "label": "Other Monthly Debt Payments",
+                        "type": "number",
+                        "min": 0,
+                        "addonLeft": { "text": "$" }
+                      }
+                    },
+                    {
+                      "key": "otherCreditCardDebt",
+                      "type": "input",
+                      "className": "formly-col-6",
+                      "templateOptions": {
+                        "label": "Total Credit Card Debt",
+                        "type": "number",
+                        "min": 0,
+                        "addonLeft": { "text": "$" }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "className": "formly-row",
+                  "fieldGroup": [
+                    {
+                      "key": "hasBankruptcy",
+                      "type": "checkbox",
+                      "className": "formly-col-6",
+                      "templateOptions": {
+                        "label": "Have you filed for bankruptcy in the last 7 years?"
+                      }
+                    },
+                    {
+                      "key": "hasForeclosure",
+                      "type": "checkbox",
+                      "className": "formly-col-6",
+                      "templateOptions": {
+                        "label": "Have you had a foreclosure in the last 7 years?"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "templateOptions": {
+                "label": "Card Selection"
+              },
+              "fieldGroup": [
+                {
+                  "key": "cardType",
+                  "type": "radio",
+                  "templateOptions": {
+                    "label": "Select Card Type",
+                    "required": true,
+                    "options": [
+                      { "label": "Platinum Card (Premium Rewards, $95 annual fee)", "value": "PLATINUM" },
+                      { "label": "Gold Card (Travel Rewards, $0 annual fee)", "value": "GOLD" },
+                      { "label": "Standard Card (Cashback, $0 annual fee)", "value": "STANDARD" }
+                    ]
+                  }
+                },
+                {
+                  "key": "requestedCreditLimit",
+                  "type": "input",
+                  "templateOptions": {
+                    "label": "Requested Credit Limit",
+                    "type": "number",
+                    "required": true,
+                    "min": 500,
+                    "max": 50000,
+                    "addonLeft": { "text": "$" },
+                    "description": "Minimum: $500, Maximum: $50,000"
+                  }
+                },
+                {
+                  "key": "hasBalanceTransfer",
+                  "type": "checkbox",
+                  "templateOptions": {
+                    "label": "I want to transfer balances from other cards"
+                  }
+                },
+                {
+                  "key": "balanceTransferAmount",
+                  "type": "input",
+                  "templateOptions": {
+                    "label": "Balance Transfer Amount",
+                    "type": "number",
+                    "min": 0,
+                    "addonLeft": { "text": "$" }
+                  },
+                  "hideExpression": "!model.hasBalanceTransfer"
+                },
+                {
+                  "key": "hasAuthorizedUsers",
+                  "type": "checkbox",
+                  "templateOptions": {
+                    "label": "Add authorized users to this account"
+                  }
+                },
+                {
+                  "key": "numberOfAuthorizedUsers",
+                  "type": "input",
+                  "templateOptions": {
+                    "label": "Number of Authorized Users",
+                    "type": "number",
+                    "min": 1,
+                    "max": 5
+                  },
+                  "hideExpression": "!model.hasAuthorizedUsers"
+                }
+              ]
+            },
+            {
+              "templateOptions": {
+                "label": "Preferences & Security"
+              },
+              "fieldGroup": [
+                {
+                  "key": "cardDeliveryAddress",
+                  "type": "radio",
+                  "templateOptions": {
+                    "label": "Card Delivery Address",
+                    "required": true,
+                    "options": [
+                      { "label": "Use address provided above", "value": "PRIMARY" },
+                      { "label": "Use alternative address", "value": "ALTERNATE" }
+                    ]
+                  }
+                },
+                {
+                  "key": "alternateAddress",
+                  "type": "textarea",
+                  "templateOptions": {
+                    "label": "Alternative Delivery Address",
+                    "placeholder": "Enter complete address",
+                    "rows": 3,
+                    "maxLength": 300
+                  },
+                  "hideExpression": "model.cardDeliveryAddress !== 'ALTERNATE'"
+                },
+                {
+                  "key": "paperlessStatements",
+                  "type": "checkbox",
+                  "defaultValue": true,
+                  "templateOptions": {
+                    "label": "I prefer paperless statements (delivered via email)"
+                  }
+                },
+                {
+                  "key": "alertPreferences",
+                  "type": "multicheckbox",
+                  "templateOptions": {
+                    "label": "Alert Preferences",
+                    "description": "Select the alerts you'd like to receive",
+                    "options": [
+                      { "label": "Transaction alerts (over $100)", "value": "TRANSACTION_ALERT" },
+                      { "label": "Payment due reminders", "value": "PAYMENT_REMINDER" },
+                      { "label": "Low balance alerts", "value": "LOW_BALANCE" },
+                      { "label": "Credit limit increase offers", "value": "LIMIT_INCREASE" },
+                      { "label": "Fraud detection alerts", "value": "FRAUD_ALERT" }
+                    ]
+                  },
+                  "defaultValue": ["PAYMENT_REMINDER", "FRAUD_ALERT"]
+                },
+                {
+                  "className": "formly-row",
+                  "fieldGroup": [
+                    {
+                      "key": "securityQuestion",
+                      "type": "select",
+                      "className": "formly-col-6",
+                      "templateOptions": {
+                        "label": "Security Question",
+                        "required": true,
+                        "options": [
+                          { "label": "What was your first pet's name?", "value": "PET_NAME" },
+                          { "label": "What is your mother's maiden name?", "value": "MAIDEN_NAME" },
+                          { "label": "What city were you born in?", "value": "BIRTH_CITY" },
+                          { "label": "What was your childhood nickname?", "value": "NICKNAME" }
+                        ]
+                      }
+                    },
+                    {
+                      "key": "securityAnswer",
+                      "type": "input",
+                      "className": "formly-col-6",
+                      "templateOptions": {
+                        "label": "Security Answer",
+                        "placeholder": "Enter your answer",
+                        "required": true,
+                        "minLength": 3,
+                        "maxLength": 50
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "templateOptions": {
+                "label": "Review & Submit"
+              },
+              "fieldGroup": [
+                {
+                  "type": "review-summary",
+                  "templateOptions": {
+                    "label": "Credit Card Application Summary",
+                    "reviewSections": [
+                      {
+                        "title": "Personal Information",
+                        "fields": ["firstName", "lastName", "dateOfBirth", "ssn", "phoneNumber", "email"]
+                      },
+                      {
+                        "title": "Address Information",
+                        "fields": ["streetAddress", "city", "state", "zipCode", "residenceType", "yearsAtAddress"]
+                      },
+                      {
+                        "title": "Employment & Income",
+                        "fields": ["employmentStatus", "annualIncome", "employerName", "jobTitle", "yearsAtJob"]
+                      },
+                      {
+                        "title": "Financial Information",
+                        "fields": ["creditScore", "monthlyHousingPayment", "otherMonthlyDebtPayments", "otherCreditCardDebt", "hasBankruptcy", "hasForeclosure"]
+                      },
+                      {
+                        "title": "Card Selection",
+                        "fields": ["cardType", "requestedCreditLimit", "hasBalanceTransfer", "balanceTransferAmount", "hasAuthorizedUsers", "numberOfAuthorizedUsers"]
+                      },
+                      {
+                        "title": "Preferences & Security",
+                        "fields": ["cardDeliveryAddress", "paperlessStatements", "alertPreferences"]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "key": "agreeToTerms",
+                  "type": "checkbox",
+                  "templateOptions": {
+                    "label": "I agree to the Credit Card Terms and Conditions",
+                    "required": true,
+                    "description": "By checking this box, you agree to the cardmember agreement, pricing, and terms"
+                  },
+                  "validation": {
+                    "messages": {
+                      "required": "You must agree to the terms and conditions to proceed"
+                    }
+                  }
+                },
+                {
+                  "key": "agreeToCreditCheck",
+                  "type": "checkbox",
+                  "templateOptions": {
+                    "label": "I authorize a credit check",
+                    "required": true,
+                    "description": "We will perform a hard credit inquiry which may temporarily affect your credit score"
+                  },
+                  "validation": {
+                    "messages": {
+                      "required": "Credit check authorization is required"
+                    }
+                  }
+                },
+                {
+                  "key": "electronicSignature",
+                  "type": "input",
+                  "templateOptions": {
+                    "label": "Electronic Signature",
+                    "placeholder": "Type your full name",
+                    "required": true,
+                    "description": "By typing your name, you are electronically signing this credit card application"
+                  },
+                  "validators": {
+                    "signature": {
+                      "expression": "(c, f) => !c.value || (f.model.firstName && f.model.lastName && c.value.toLowerCase().includes(f.model.firstName.toLowerCase()) && c.value.toLowerCase().includes(f.model.lastName.toLowerCase()))",
+                      "message": "Signature must match your first and last name"
+                    }
+                  }
+                },
+                {
+                  "type": "disclaimer",
+                  "templateOptions": {
+                    "content": "**Important Disclosure:** Your credit card application will be reviewed within 7-10 business days. Credit approval is subject to creditworthiness, income verification, and meeting our lending criteria. Interest rates, credit limits, and annual fees are determined based on your credit profile."
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "model": {
+    "country": "USA",
+    "hasBankruptcy": false,
+    "hasForeclosure": false,
+    "hasBalanceTransfer": false,
+    "hasAuthorizedUsers": false
+  }
+}

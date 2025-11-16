@@ -1,0 +1,44 @@
+{
+  "formType": "home-equity",
+  "version": "1.0.0",
+  "fields": [
+    {
+      "type": "stepper",
+      "fieldGroup": [
+        {
+          "templateOptions": { "label": "Personal Information" },
+          "fieldGroup": [
+            {
+              "className": "formly-row",
+              "fieldGroup": [
+                { "key": "firstName", "type": "input", "className": "formly-col-6", "templateOptions": { "label": "First Name", "required": true } },
+                { "key": "lastName", "type": "input", "className": "formly-col-6", "templateOptions": { "label": "Last Name", "required": true } }
+              ]
+            },
+            { "className": "formly-row", "fieldGroup": [{ "key": "dateOfBirth", "type": "datepicker", "className": "formly-col-6", "templateOptions": { "label": "Date of Birth", "required": true } }, { "key": "email", "type": "input", "className": "formly-col-6", "templateOptions": { "label": "Email", "required": true, "type": "email" } }] }
+          ]
+        },
+        {
+          "templateOptions": { "label": "Property Information" },
+          "fieldGroup": [
+            { "key": "propertyAddress", "type": "input", "templateOptions": { "label": "Property Address", "required": true } },
+            { "className": "formly-row", "fieldGroup": [{ "key": "propertyCity", "type": "input", "className": "formly-col-4", "templateOptions": { "label": "City", "required": true } }, { "key": "propertyState", "type": "input", "className": "formly-col-4", "templateOptions": { "label": "State", "required": true } }, { "key": "propertyZipCode", "type": "input", "className": "formly-col-4", "templateOptions": { "label": "ZIP", "required": true } }] },
+            { "key": "propertyType", "type": "select", "templateOptions": { "label": "Property Type", "required": true, "options": [{ "label": "Single Family", "value": "SINGLE_FAMILY" }, { "label": "Condo", "value": "CONDO" }, { "label": "Townhouse", "value": "TOWNHOUSE" }] } },
+            { "className": "formly-row", "fieldGroup": [{ "key": "propertyValue", "type": "input", "className": "formly-col-4", "templateOptions": { "label": "Property Value", "type": "number", "required": true, "min": 0, "addonLeft": { "text": "$" } } }, { "key": "purchasePrice", "type": "input", "className": "formly-col-4", "templateOptions": { "label": "Purchase Price", "type": "number", "min": 0, "addonLeft": { "text": "$" } } }, { "key": "yearPurchased", "type": "input", "className": "formly-col-4", "templateOptions": { "label": "Year Purchased", "type": "number", "min": 1900, "max": 2025 } }] }
+          ]
+        },
+        {
+          "templateOptions": { "label": "Loan & Mortgage Details" },
+          "fieldGroup": [
+            { "className": "formly-row", "fieldGroup": [{ "key": "requestedAmount", "type": "input", "className": "formly-col-6", "templateOptions": { "label": "Requested Amount", "type": "number", "required": true, "min": 10000, "addonLeft": { "text": "$" } } }, { "key": "termMonths", "type": "select", "className": "formly-col-6", "templateOptions": { "label": "Term", "required": true, "options": [{ "label": "10 years", "value": 120 }, { "label": "15 years", "value": 180 }, { "label": "20 years", "value": 240 }, { "label": "30 years", "value": 360 }] } }] },
+            { "key": "loanPurpose", "type": "textarea", "templateOptions": { "label": "Purpose of Loan", "rows": 3, "maxLength": 500 } },
+            { "key": "currentMortgageBalance", "type": "input", "templateOptions": { "label": "Current Mortgage Balance", "type": "number", "required": true, "min": 0, "addonLeft": { "text": "$" } } },
+            { "className": "formly-row", "fieldGroup": [{ "key": "firstMortgageBalance", "type": "input", "className": "formly-col-6", "templateOptions": { "label": "First Mortgage Balance", "type": "number", "min": 0, "addonLeft": { "text": "$" } } }, { "key": "firstMortgageLender", "type": "input", "className": "formly-col-6", "templateOptions": { "label": "First Mortgage Lender" } }] },
+            { "key": "firstMortgagePayment", "type": "input", "templateOptions": { "label": "Monthly First Mortgage Payment", "type": "number", "min": 0, "addonLeft": { "text": "$" } } }
+          ]
+        }
+      ]
+    }
+  ],
+  "model": {}
+}

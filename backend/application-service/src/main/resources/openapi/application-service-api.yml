@@ -1,0 +1,790 @@
+openapi: 3.0.3
+info:
+  title: FinTech Application Service API
+  description: |
+    Banking Application Management Service API
+    
+    This service handles various types of banking applications:
+    - Account Opening (Savings, Checking, Business)
+    - Credit Card Applications (Platinum, Gold, Standard)
+    - Vehicle Loan Applications (New/Used)
+    - Personal Loan Applications
+    - Home Equity Loan Applications
+    
+    All endpoints require X-User-Id header for authentication.
+  version: 1.0.0
+  contact:
+    name: FinTech Development Team
+    email: dev@fintech-demo.com
+    url: https://fintech-demo.com
+  license:
+    name: MIT License
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: http://localhost:8086
+    description: Local Development Server
+  - url: http://localhost:8080/api
+    description: API Gateway (Production)
+
+tags:
+  - name: Account Applications
+    description: Account opening applications (Savings, Checking, Business)
+  - name: Credit Card Applications
+    description: Credit card applications (Platinum, Gold, Standard)
+  - name: Vehicle Loan Applications
+    description: Vehicle loan applications (New/Used)
+  - name: Personal Loan Applications
+    description: Personal loan applications
+  - name: Home Equity Applications
+    description: Home equity loan applications
+
+paths:
+  /applications/account:
+    post:
+      tags:
+        - Account Applications
+      summary: Submit new account opening application
+      description: Creates a new account opening application for savings, checking, or business account
+      operationId: submitAccountApplication
+      parameters:
+        - $ref: '#/components/parameters/UserIdHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountApplicationRequest'
+            examples:
+              checkingAccount:
+                summary: Checking Account Application
+                value:
+                  firstName: John
+                  lastName: Doe
+                  dateOfBirth: "1990-01-15"
+                  ssn: "123-45-6789"
+                  email: john.doe@example.com
+                  phoneNumber: "555-010-1234"
+                  streetAddress: 123 Main St
+                  city: New York
+                  state: NY
+                  zipCode: "10001"
+                  country: USA
+                  residenceType: Own
+                  yearsAtAddress: 5
+                  monthsAtAddress: 0
+                  employmentStatus: Employed
+                  employer: Tech Corp
+                  occupation: Engineer
+                  yearsEmployed: 3
+                  monthsEmployed: 0
+                  annualIncome: 75000
+                  accountType: CHECKING
+                  initialDeposit: 1000
+                  purposeOfAccount: Personal Banking
+      responses:
+        '201':
+          description: Application created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationResponse'
+        '400':
+          description: Invalid input data
+        '401':
+          description: Unauthorized - Invalid or missing user ID
+    
+    get:
+      tags:
+        - Account Applications
+      summary: Get all account applications for user
+      description: Returns paginated list of user's account applications
+      operationId: getUserAccountApplications
+      parameters:
+        - $ref: '#/components/parameters/UserIdHeader'
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/SizeParam'
+      responses:
+        '200':
+          description: List of applications
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationPageResponse'
+
+  /applications/account/{id}:
+    get:
+      tags:
+        - Account Applications
+      summary: Get account application by ID
+      description: Retrieves a specific account application by its ID
+      operationId: getAccountApplication
+      parameters:
+        - $ref: '#/components/parameters/ApplicationIdPath'
+        - $ref: '#/components/parameters/UserIdHeader'
+      responses:
+        '200':
+          description: Application found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationResponse'
+        '404':
+          description: Application not found
+        '403':
+          description: Forbidden - Cannot access this application
+
+  /applications/credit-card:
+    post:
+      tags:
+        - Credit Card Applications
+      summary: Submit new credit card application
+      description: Creates a new credit card application for Platinum, Gold, or Standard card
+      operationId: submitCreditCardApplication
+      parameters:
+        - $ref: '#/components/parameters/UserIdHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreditCardApplicationRequest'
+            examples:
+              platinumCard:
+                summary: Platinum Credit Card Application
+                value:
+                  firstName: Jane
+                  lastName: Smith
+                  dateOfBirth: "1992-05-20"
+                  ssn: "987-65-4321"
+                  email: jane.smith@example.com
+                  phoneNumber: "555-020-2345"
+                  streetAddress: 456 Oak Ave
+                  city: Los Angeles
+                  state: CA
+                  zipCode: "90001"
+                  country: USA
+                  residenceType: Own
+                  yearsAtAddress: 3
+                  monthsAtAddress: 0
+                  employmentStatus: Employed
+                  employerName: Finance Co
+                  jobTitle: Analyst
+                  yearsAtJob: 2
+                  annualIncome: 65000
+                  creditScore: 720
+                  monthlyHousingPayment: 1500
+                  otherMonthlyDebtPayments: 300
+                  hasBankruptcy: false
+                  hasForeclosure: false
+                  cardType: PLATINUM
+                  requestedCreditLimit: 15000
+                  hasBalanceTransfer: false
+                  hasAuthorizedUsers: false
+                  otherCreditCardDebt: 0
+                  totalMonthlyDebtPayments: 300
+      responses:
+        '201':
+          description: Application created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationResponse'
+        '400':
+          description: Invalid input data
+        '401':
+          description: Unauthorized
+    
+    get:
+      tags:
+        - Credit Card Applications
+      summary: Get all credit card applications for user
+      operationId: getUserCreditCardApplications
+      parameters:
+        - $ref: '#/components/parameters/UserIdHeader'
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/SizeParam'
+      responses:
+        '200':
+          description: List of applications
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationPageResponse'
+
+  /applications/credit-card/{id}:
+    get:
+      tags:
+        - Credit Card Applications
+      summary: Get credit card application by ID
+      operationId: getCreditCardApplication
+      parameters:
+        - $ref: '#/components/parameters/ApplicationIdPath'
+        - $ref: '#/components/parameters/UserIdHeader'
+      responses:
+        '200':
+          description: Application found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationResponse'
+        '404':
+          description: Application not found
+
+  /applications/vehicle-loan:
+    post:
+      tags:
+        - Vehicle Loan Applications
+      summary: Submit new vehicle loan application
+      description: Creates a new vehicle loan application for new or used vehicle
+      operationId: submitVehicleLoanApplication
+      parameters:
+        - $ref: '#/components/parameters/UserIdHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VehicleLoanApplicationRequest'
+      responses:
+        '201':
+          description: Application created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationResponse'
+        '400':
+          description: Invalid input data
+        '401':
+          description: Unauthorized
+
+  /applications/vehicle-loan/{id}:
+    get:
+      tags:
+        - Vehicle Loan Applications
+      summary: Get vehicle loan application by ID
+      operationId: getVehicleLoanApplication
+      parameters:
+        - $ref: '#/components/parameters/ApplicationIdPath'
+        - $ref: '#/components/parameters/UserIdHeader'
+      responses:
+        '200':
+          description: Application found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationResponse'
+        '404':
+          description: Application not found
+
+  /applications/personal-loan:
+    post:
+      tags:
+        - Personal Loan Applications
+      summary: Submit new personal loan application
+      description: Creates a new personal loan application
+      operationId: submitPersonalLoanApplication
+      parameters:
+        - $ref: '#/components/parameters/UserIdHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PersonalLoanApplicationRequest'
+      responses:
+        '201':
+          description: Application created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationResponse'
+        '400':
+          description: Invalid input data
+        '401':
+          description: Unauthorized
+
+  /applications/personal-loan/{id}:
+    get:
+      tags:
+        - Personal Loan Applications
+      summary: Get personal loan application by ID
+      operationId: getPersonalLoanApplication
+      parameters:
+        - $ref: '#/components/parameters/ApplicationIdPath'
+        - $ref: '#/components/parameters/UserIdHeader'
+      responses:
+        '200':
+          description: Application found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationResponse'
+        '404':
+          description: Application not found
+
+  /applications/home-equity:
+    post:
+      tags:
+        - Home Equity Applications
+      summary: Submit new home equity loan application
+      description: Creates a new home equity loan application
+      operationId: submitHomeEquityApplication
+      parameters:
+        - $ref: '#/components/parameters/UserIdHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HomeEquityApplicationRequest'
+      responses:
+        '201':
+          description: Application created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationResponse'
+        '400':
+          description: Invalid input data
+        '401':
+          description: Unauthorized
+
+  /applications/home-equity/{id}:
+    get:
+      tags:
+        - Home Equity Applications
+      summary: Get home equity application by ID
+      operationId: getHomeEquityApplication
+      parameters:
+        - $ref: '#/components/parameters/ApplicationIdPath'
+        - $ref: '#/components/parameters/UserIdHeader'
+      responses:
+        '200':
+          description: Application found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationResponse'
+        '404':
+          description: Application not found
+
+components:
+  parameters:
+    UserIdHeader:
+      name: X-User-Id
+      in: header
+      required: true
+      description: User ID submitting or accessing the application
+      schema:
+        type: integer
+        format: int64
+        example: 30
+    
+    ApplicationIdPath:
+      name: id
+      in: path
+      required: true
+      description: Application ID
+      schema:
+        type: integer
+        format: int64
+        example: 1
+    
+    PageParam:
+      name: page
+      in: query
+      description: Page number (0-indexed)
+      schema:
+        type: integer
+        default: 0
+        minimum: 0
+    
+    SizeParam:
+      name: size
+      in: query
+      description: Page size
+      schema:
+        type: integer
+        default: 10
+        minimum: 1
+        maximum: 100
+
+  schemas:
+    AccountApplicationRequest:
+      type: object
+      required:
+        - firstName
+        - lastName
+        - dateOfBirth
+        - ssn
+        - email
+        - phoneNumber
+        - streetAddress
+        - city
+        - state
+        - zipCode
+        - country
+        - residenceType
+        - yearsAtAddress
+        - monthsAtAddress
+        - employmentStatus
+        - annualIncome
+        - accountType
+        - initialDeposit
+      properties:
+        firstName:
+          type: string
+          minLength: 2
+          maxLength: 50
+          example: John
+        lastName:
+          type: string
+          minLength: 2
+          maxLength: 50
+          example: Doe
+        middleName:
+          type: string
+          maxLength: 50
+        dateOfBirth:
+          type: string
+          format: date
+          example: "1990-01-15"
+        ssn:
+          type: string
+          pattern: '^\d{3}-\d{2}-\d{4}$'
+          example: "123-45-6789"
+        email:
+          type: string
+          format: email
+          example: john.doe@example.com
+        phoneNumber:
+          type: string
+          pattern: '^\d{3}-\d{3}-\d{4}$'
+          example: "555-010-1234"
+        streetAddress:
+          type: string
+          example: 123 Main St
+        city:
+          type: string
+          example: New York
+        state:
+          type: string
+          example: NY
+        zipCode:
+          type: string
+          pattern: '^\d{5}$'
+          example: "10001"
+        country:
+          type: string
+          example: USA
+        residenceType:
+          type: string
+          example: Own
+        yearsAtAddress:
+          type: integer
+          minimum: 0
+        monthsAtAddress:
+          type: integer
+          minimum: 0
+          maximum: 11
+        employmentStatus:
+          type: string
+          example: Employed
+        employer:
+          type: string
+          example: Tech Corp
+        occupation:
+          type: string
+          example: Engineer
+        yearsEmployed:
+          type: integer
+          minimum: 0
+        monthsEmployed:
+          type: integer
+          minimum: 0
+          maximum: 11
+        annualIncome:
+          type: number
+          format: double
+          example: 75000
+        accountType:
+          type: string
+          enum: [CHECKING, SAVINGS, BUSINESS]
+          example: CHECKING
+        initialDeposit:
+          type: number
+          format: double
+          example: 1000
+        purposeOfAccount:
+          type: string
+          example: Personal Banking
+
+    CreditCardApplicationRequest:
+      type: object
+      required:
+        - firstName
+        - lastName
+        - dateOfBirth
+        - ssn
+        - email
+        - phoneNumber
+        - cardType
+        - requestedCreditLimit
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        dateOfBirth:
+          type: string
+          format: date
+        ssn:
+          type: string
+        email:
+          type: string
+          format: email
+        phoneNumber:
+          type: string
+        streetAddress:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        zipCode:
+          type: string
+        country:
+          type: string
+        residenceType:
+          type: string
+        yearsAtAddress:
+          type: integer
+        monthsAtAddress:
+          type: integer
+        employmentStatus:
+          type: string
+        employerName:
+          type: string
+        jobTitle:
+          type: string
+        yearsAtJob:
+          type: integer
+        annualIncome:
+          type: number
+        creditScore:
+          type: integer
+        monthlyHousingPayment:
+          type: number
+        otherMonthlyDebtPayments:
+          type: number
+        hasBankruptcy:
+          type: boolean
+        hasForeclosure:
+          type: boolean
+        cardType:
+          type: string
+          enum: [PLATINUM, GOLD, STANDARD]
+        requestedCreditLimit:
+          type: number
+        hasBalanceTransfer:
+          type: boolean
+        hasAuthorizedUsers:
+          type: boolean
+        otherCreditCardDebt:
+          type: number
+        totalMonthlyDebtPayments:
+          type: number
+
+    VehicleLoanApplicationRequest:
+      type: object
+      required:
+        - firstName
+        - lastName
+        - dateOfBirth
+        - vehicleType
+        - vehicleYear
+        - vehicleMake
+        - vehicleModel
+        - loanAmount
+        - termMonths
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        dateOfBirth:
+          type: string
+          format: date
+        vehicleType:
+          type: string
+          enum: [NEW, USED]
+        vehicleYear:
+          type: integer
+        vehicleMake:
+          type: string
+        vehicleModel:
+          type: string
+        vehicleVIN:
+          type: string
+        vehiclePrice:
+          type: number
+        downPayment:
+          type: number
+        loanAmount:
+          type: number
+        termMonths:
+          type: integer
+          minimum: 12
+          maximum: 84
+
+    PersonalLoanApplicationRequest:
+      type: object
+      required:
+        - firstName
+        - lastName
+        - dateOfBirth
+        - loanAmount
+        - termMonths
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        dateOfBirth:
+          type: string
+          format: date
+        loanPurpose:
+          type: string
+          enum: [DEBT_CONSOLIDATION, HOME_IMPROVEMENT, MEDICAL, OTHER]
+        loanAmount:
+          type: number
+        termMonths:
+          type: integer
+
+    HomeEquityApplicationRequest:
+      type: object
+      required:
+        - firstName
+        - lastName
+        - dateOfBirth
+        - requestedAmount
+        - termMonths
+        - propertyValue
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        dateOfBirth:
+          type: string
+          format: date
+        requestedAmount:
+          type: number
+        termMonths:
+          type: integer
+        loanPurpose:
+          type: string
+        propertyAddress:
+          type: string
+        propertyCity:
+          type: string
+        propertyState:
+          type: string
+        propertyType:
+          type: string
+        propertyValue:
+          type: number
+        purchasePrice:
+          type: number
+        yearPurchased:
+          type: integer
+        currentMortgageBalance:
+          type: number
+        firstMortgageBalance:
+          type: number
+        firstMortgageLender:
+          type: string
+        firstMortgagePayment:
+          type: number
+
+    ApplicationResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        applicationNumber:
+          type: string
+          example: ACC-1763211305627-7CAD4D22
+        applicationType:
+          type: string
+          example: ACCOUNT_OPENING
+        userId:
+          type: integer
+          format: int64
+        status:
+          type: string
+          enum: [DRAFT, PENDING, APPROVED, REJECTED, CANCELLED]
+          example: PENDING
+        requestedAmount:
+          type: number
+          example: 1000.00
+        approvedAmount:
+          type: number
+        applicantName:
+          type: string
+          example: John Doe
+        email:
+          type: string
+          example: john.doe@example.com
+        phone:
+          type: string
+          example: "555-010-1234"
+        creditScore:
+          type: integer
+        notes:
+          type: string
+        rejectionReason:
+          type: string
+        reviewNotes:
+          type: string
+        reviewedBy:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        submittedAt:
+          type: string
+          format: date-time
+        reviewedAt:
+          type: string
+          format: date-time
+        approvedAt:
+          type: string
+          format: date-time
+        applicationData:
+          type: object
+          description: Complete application details
+
+    ApplicationPageResponse:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/ApplicationResponse'
+        pageable:
+          type: object
+        totalPages:
+          type: integer
+        totalElements:
+          type: integer
+        size:
+          type: integer
+        number:
+          type: integer

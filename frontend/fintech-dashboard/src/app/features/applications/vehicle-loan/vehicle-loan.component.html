@@ -1,0 +1,272 @@
+<div class="container">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Vehicle Loan Application</mat-card-title>
+      <mat-card-subtitle>Complete all steps to apply for your vehicle loan</mat-card-subtitle>
+    </mat-card-header>
+    
+    <mat-card-content>
+      <mat-stepper [linear]="true" #stepper>
+        <!-- Step 1: Personal Information -->
+        <mat-step [stepControl]="personalInfoForm">
+          <ng-template matStepLabel>Personal Information</ng-template>
+          
+          <form [formGroup]="personalInfoForm" class="stepper-content">
+            <h3>Applicant Information</h3>
+            
+            <div class="form-row">
+              <mat-form-field class="form-field">
+                <mat-label>First Name</mat-label>
+                <input matInput formControlName="firstName" required>
+                <mat-error *ngIf="personalInfoForm.get('firstName')?.hasError('required')">
+                  First name is required
+                </mat-error>
+              </mat-form-field>
+              
+              <mat-form-field class="form-field">
+                <mat-label>Middle Name</mat-label>
+                <input matInput formControlName="middleName">
+              </mat-form-field>
+              
+              <mat-form-field class="form-field">
+                <mat-label>Last Name</mat-label>
+                <input matInput formControlName="lastName" required>
+                <mat-error *ngIf="personalInfoForm.get('lastName')?.hasError('required')">
+                  Last name is required
+                </mat-error>
+              </mat-form-field>
+            </div>
+            
+            <div class="form-row">
+              <mat-form-field class="form-field">
+                <mat-label>Date of Birth</mat-label>
+                <input matInput [matDatepicker]="picker" formControlName="dateOfBirth" required>
+                <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                <mat-datepicker #picker></mat-datepicker>
+              </mat-form-field>
+              
+              <mat-form-field class="form-field">
+                <mat-label>SSN</mat-label>
+                <input matInput formControlName="ssn" placeholder="XXX-XX-XXXX" required>
+                <mat-error *ngIf="personalInfoForm.get('ssn')?.hasError('pattern')">
+                  Invalid SSN format
+                </mat-error>
+              </mat-form-field>
+            </div>
+            
+            <div class="form-row">
+              <mat-form-field class="form-field">
+                <mat-label>Email</mat-label>
+                <input matInput type="email" formControlName="email" required>
+                <mat-error *ngIf="personalInfoForm.get('email')?.hasError('email')">
+                  Invalid email address
+                </mat-error>
+              </mat-form-field>
+              
+              <mat-form-field class="form-field">
+                <mat-label>Phone Number</mat-label>
+                <input matInput formControlName="phoneNumber" placeholder="XXX-XXX-XXXX" required>
+              </mat-form-field>
+            </div>
+            
+            <h3>Address</h3>
+            
+            <div class="form-row">
+              <mat-form-field class="full-width">
+                <mat-label>Street Address</mat-label>
+                <input matInput formControlName="streetAddress" required>
+              </mat-form-field>
+            </div>
+            
+            <div class="form-row">
+              <mat-form-field class="form-field">
+                <mat-label>City</mat-label>
+                <input matInput formControlName="city" required>
+              </mat-form-field>
+              
+              <mat-form-field class="form-field">
+                <mat-label>State</mat-label>
+                <input matInput formControlName="state" required>
+              </mat-form-field>
+              
+              <mat-form-field class="form-field">
+                <mat-label>ZIP Code</mat-label>
+                <input matInput formControlName="zipCode" required>
+              </mat-form-field>
+            </div>
+            
+            <h3>Employment Information</h3>
+            
+            <div class="form-row">
+              <mat-form-field class="form-field">
+                <mat-label>Employment Status</mat-label>
+                <mat-select formControlName="employmentStatus" required>
+                  <mat-option value="Employed">Employed</mat-option>
+                  <mat-option value="Self-Employed">Self-Employed</mat-option>
+                  <mat-option value="Retired">Retired</mat-option>
+                  <mat-option value="Student">Student</mat-option>
+                </mat-select>
+              </mat-form-field>
+              
+              <mat-form-field class="form-field">
+                <mat-label>Annual Income</mat-label>
+                <input matInput type="number" formControlName="annualIncome" required>
+              </mat-form-field>
+            </div>
+            
+            <div class="action-buttons">
+              <button mat-raised-button color="primary" matStepperNext>Next</button>
+            </div>
+          </form>
+        </mat-step>
+        
+        <!-- Step 2: Vehicle Information -->
+        <mat-step [stepControl]="vehicleInfoForm">
+          <ng-template matStepLabel>Vehicle Information</ng-template>
+          
+          <form [formGroup]="vehicleInfoForm" class="stepper-content">
+            <h3>Vehicle Details</h3>
+            
+            <div class="form-row">
+              <mat-form-field class="form-field">
+                <mat-label>Vehicle Type</mat-label>
+                <mat-select formControlName="vehicleType" required>
+                  <mat-option *ngFor="let type of vehicleTypes" [value]="type">
+                    {{ type }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+              
+              <mat-form-field class="form-field">
+                <mat-label>Condition</mat-label>
+                <mat-select formControlName="vehicleCondition" required>
+                  <mat-option *ngFor="let condition of vehicleConditions" [value]="condition">
+                    {{ condition }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+              
+              <mat-form-field class="form-field">
+                <mat-label>Year</mat-label>
+                <input matInput type="number" formControlName="vehicleYear" required>
+              </mat-form-field>
+            </div>
+            
+            <div class="form-row">
+              <mat-form-field class="form-field">
+                <mat-label>Make</mat-label>
+                <input matInput formControlName="vehicleMake" required>
+              </mat-form-field>
+              
+              <mat-form-field class="form-field">
+                <mat-label>Model</mat-label>
+                <input matInput formControlName="vehicleModel" required>
+              </mat-form-field>
+              
+              <mat-form-field class="form-field">
+                <mat-label>VIN (Optional)</mat-label>
+                <input matInput formControlName="vehicleVIN">
+              </mat-form-field>
+            </div>
+            
+            <div class="form-row">
+              <mat-form-field class="form-field">
+                <mat-label>Vehicle Price</mat-label>
+                <input matInput type="number" formControlName="vehiclePrice" required>
+              </mat-form-field>
+              
+              <mat-form-field class="form-field">
+                <mat-label>Down Payment</mat-label>
+                <input matInput type="number" formControlName="downPayment" required>
+              </mat-form-field>
+            </div>
+            
+            <div class="action-buttons">
+              <button mat-button matStepperPrevious>Back</button>
+              <button mat-raised-button color="primary" matStepperNext>Next</button>
+            </div>
+          </form>
+        </mat-step>
+        
+        <!-- Step 3: Loan Details -->
+        <mat-step [stepControl]="loanDetailsForm">
+          <ng-template matStepLabel>Loan Details</ng-template>
+          
+          <form [formGroup]="loanDetailsForm" class="stepper-content">
+            <h3>Loan Information</h3>
+            
+            <div class="loan-summary">
+              <div class="summary-item">
+                <span class="label">Loan Amount:</span>
+                <span class="value">${{ loanDetailsForm.get('loanAmount')?.value | number:'1.2-2' }}</span>
+              </div>
+              
+              <mat-form-field class="full-width">
+                <mat-label>Loan Term (Months)</mat-label>
+                <mat-select formControlName="termMonths" required>
+                  <mat-option *ngFor="let term of loanTerms" [value]="term">
+                    {{ term }} months
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+              
+              <div class="summary-item">
+                <span class="label">Estimated Interest Rate:</span>
+                <span class="value">{{ loanDetailsForm.get('estimatedInterestRate')?.value | number:'1.2-2' }}%</span>
+              </div>
+              
+              <div class="summary-item highlight">
+                <span class="label">Estimated Monthly Payment:</span>
+                <span class="value">${{ loanDetailsForm.get('estimatedMonthlyPayment')?.value | number:'1.2-2' }}</span>
+              </div>
+            </div>
+            
+            <div class="action-buttons">
+              <button mat-button matStepperPrevious>Back</button>
+              <button mat-raised-button color="primary" matStepperNext>Next</button>
+            </div>
+          </form>
+        </mat-step>
+        
+        <!-- Step 4: Review & Submit -->
+        <mat-step>
+          <ng-template matStepLabel>Review & Submit</ng-template>
+          
+          <div class="stepper-content">
+            <h3>Review Your Application</h3>
+            
+            <div class="review-section">
+              <h4>Personal Information</h4>
+              <p><strong>Name:</strong> {{ personalInfoForm.value.firstName }} {{ personalInfoForm.value.lastName }}</p>
+              <p><strong>Email:</strong> {{ personalInfoForm.value.email }}</p>
+              <p><strong>Phone:</strong> {{ personalInfoForm.value.phoneNumber }}</p>
+              <p><strong>Annual Income:</strong> ${{ personalInfoForm.value.annualIncome | number:'1.2-2' }}</p>
+            </div>
+            
+            <div class="review-section">
+              <h4>Vehicle Information</h4>
+              <p><strong>Vehicle:</strong> {{ vehicleInfoForm.value.vehicleYear }} {{ vehicleInfoForm.value.vehicleMake }} {{ vehicleInfoForm.value.vehicleModel }}</p>
+              <p><strong>Condition:</strong> {{ vehicleInfoForm.value.vehicleCondition }}</p>
+              <p><strong>Price:</strong> ${{ vehicleInfoForm.value.vehiclePrice | number:'1.2-2' }}</p>
+              <p><strong>Down Payment:</strong> ${{ vehicleInfoForm.value.downPayment | number:'1.2-2' }}</p>
+            </div>
+            
+            <div class="review-section">
+              <h4>Loan Details</h4>
+              <p><strong>Loan Amount:</strong> ${{ loanDetailsForm.get('loanAmount')?.value | number:'1.2-2' }}</p>
+              <p><strong>Term:</strong> {{ loanDetailsForm.get('termMonths')?.value }} months</p>
+              <p><strong>Estimated Monthly Payment:</strong> ${{ loanDetailsForm.get('estimatedMonthlyPayment')?.value | number:'1.2-2' }}</p>
+            </div>
+            
+            <div class="action-buttons">
+              <button mat-button matStepperPrevious>Back</button>
+              <button mat-raised-button color="primary" (click)="onSubmit()" [disabled]="isSubmitting">
+                {{ isSubmitting ? 'Submitting...' : 'Submit Application' }}
+              </button>
+            </div>
+          </div>
+        </mat-step>
+      </mat-stepper>
+    </mat-card-content>
+  </mat-card>
+</div>

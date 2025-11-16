@@ -1,0 +1,136 @@
+<div class="create-superadmin-container">
+  <mat-card>
+    <mat-card-header>
+      <button mat-icon-button routerLink="/admin/dashboard">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <mat-card-title>
+        <h1>Create SuperAdmin User</h1>
+      </mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+      <p class="description">
+        Create a new SuperAdmin user with full access to the Form Builder and system administration.
+      </p>
+
+      <form [formGroup]="superadminForm" (ngSubmit)="onSubmit()" class="superadmin-form">
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Username</mat-label>
+            <input matInput formControlName="username" placeholder="Enter username">
+            <mat-icon matPrefix>person</mat-icon>
+            <mat-error *ngIf="superadminForm.get('username')?.hasError('required')">
+              Username is required
+            </mat-error>
+            <mat-error *ngIf="superadminForm.get('username')?.hasError('minlength')">
+              Username must be at least 3 characters
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Email</mat-label>
+            <input matInput type="email" formControlName="email" placeholder="Enter email address">
+            <mat-icon matPrefix>email</mat-icon>
+            <mat-error *ngIf="superadminForm.get('email')?.hasError('required')">
+              Email is required
+            </mat-error>
+            <mat-error *ngIf="superadminForm.get('email')?.hasError('email')">
+              Please enter a valid email
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="half-width">
+            <mat-label>First Name</mat-label>
+            <input matInput formControlName="firstName" placeholder="Enter first name">
+            <mat-error *ngIf="superadminForm.get('firstName')?.hasError('required')">
+              First name is required
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="half-width">
+            <mat-label>Last Name</mat-label>
+            <input matInput formControlName="lastName" placeholder="Enter last name">
+            <mat-error *ngIf="superadminForm.get('lastName')?.hasError('required')">
+              Last name is required
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Password</mat-label>
+            <input matInput [type]="hidePassword ? 'password' : 'text'" 
+                   formControlName="password" placeholder="Enter password">
+            <mat-icon matPrefix>lock</mat-icon>
+            <button mat-icon-button matSuffix type="button" (click)="hidePassword = !hidePassword">
+              <mat-icon>{{hidePassword ? 'visibility_off' : 'visibility'}}</mat-icon>
+            </button>
+            <mat-error *ngIf="superadminForm.get('password')?.hasError('required')">
+              Password is required
+            </mat-error>
+            <mat-error *ngIf="superadminForm.get('password')?.hasError('minlength')">
+              Password must be at least 8 characters
+            </mat-error>
+            <mat-hint>Minimum 8 characters</mat-hint>
+          </mat-form-field>
+        </div>
+
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Confirm Password</mat-label>
+            <input matInput [type]="hideConfirmPassword ? 'password' : 'text'" 
+                   formControlName="confirmPassword" placeholder="Confirm password">
+            <mat-icon matPrefix>lock</mat-icon>
+            <button mat-icon-button matSuffix type="button" (click)="hideConfirmPassword = !hideConfirmPassword">
+              <mat-icon>{{hideConfirmPassword ? 'visibility_off' : 'visibility'}}</mat-icon>
+            </button>
+            <mat-error *ngIf="superadminForm.get('confirmPassword')?.hasError('required')">
+              Please confirm your password
+            </mat-error>
+            <mat-error *ngIf="superadminForm.hasError('passwordMismatch') && superadminForm.get('confirmPassword')?.touched">
+              Passwords do not match
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Phone Number (Optional)</mat-label>
+            <input matInput formControlName="phoneNumber" placeholder="Enter phone number">
+            <mat-icon matPrefix>phone</mat-icon>
+          </mat-form-field>
+        </div>
+
+        <div class="form-actions">
+          <button mat-button type="button" routerLink="/admin/dashboard">
+            Cancel
+          </button>
+          <button mat-raised-button color="primary" type="submit" 
+                  [disabled]="!superadminForm.valid || isSubmitting">
+            <mat-icon *ngIf="!isSubmitting">person_add</mat-icon>
+            <mat-icon *ngIf="isSubmitting" class="spinner">refresh</mat-icon>
+            {{ isSubmitting ? 'Creating...' : 'Create SuperAdmin' }}
+          </button>
+        </div>
+      </form>
+
+      <div class="info-box">
+        <mat-icon>info</mat-icon>
+        <div>
+          <strong>Note:</strong> SuperAdmin users have full access to:
+          <ul>
+            <li>Form Builder - Create and manage dynamic forms</li>
+            <li>User Management - Manage all system users</li>
+            <li>Application Review - Review and approve applications</li>
+            <li>System Settings - Configure system parameters</li>
+          </ul>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

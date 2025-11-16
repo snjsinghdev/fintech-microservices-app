@@ -1,0 +1,59 @@
+spring:
+  application:
+    name: form-config-service
+  datasource:
+    url: jdbc:postgresql://postgres:5432/formconfig_db
+    username: postgres
+    password: fintech123
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        jdbc:
+          batch_size: 10
+        order_inserts: true
+        order_updates: true
+
+server:
+  port: 8087
+
+# SpringDoc OpenAPI Configuration
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: alpha
+    tagsSorter: alpha
+
+# Form Configuration
+form:
+  versioning:
+    enabled: true
+    max-versions: 10
+  cache:
+    enabled: true
+    ttl: 3600
+
+# Logging
+logging:
+  level:
+    root: INFO
+    com.fintech.demo: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+
+# Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always

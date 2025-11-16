@@ -1,0 +1,74 @@
+{
+  "formType": "vehicle-loan",
+  "version": "1.0.0",
+  "fields": [
+    {
+      "type": "stepper",
+      "fieldGroup": [
+        {
+          "templateOptions": { "label": "Personal Information" },
+          "fieldGroup": [
+            {
+              "className": "formly-row",
+              "fieldGroup": [
+                { "key": "firstName", "type": "input", "className": "formly-col-6", "templateOptions": { "label": "First Name", "required": true } },
+                { "key": "lastName", "type": "input", "className": "formly-col-6", "templateOptions": { "label": "Last Name", "required": true } }
+              ]
+            },
+            {
+              "className": "formly-row",
+              "fieldGroup": [
+                { "key": "dateOfBirth", "type": "datepicker", "className": "formly-col-4", "templateOptions": { "label": "Date of Birth", "required": true } },
+                { "key": "ssn", "type": "input", "className": "formly-col-4", "templateOptions": { "label": "SSN", "required": true, "pattern": "^\\d{3}-\\d{2}-\\d{4}$" } },
+                { "key": "phoneNumber", "type": "input", "className": "formly-col-4", "templateOptions": { "label": "Phone", "required": true } }
+              ]
+            },
+            { "key": "email", "type": "input", "templateOptions": { "label": "Email", "required": true, "type": "email" } }
+          ]
+        },
+        {
+          "templateOptions": { "label": "Vehicle Information" },
+          "fieldGroup": [
+            { "key": "vehicleType", "type": "radio", "templateOptions": { "label": "Vehicle Type", "required": true, "options": [{ "label": "New Vehicle", "value": "NEW" }, { "label": "Used Vehicle", "value": "USED" }] } },
+            {
+              "className": "formly-row",
+              "fieldGroup": [
+                { "key": "vehicleYear", "type": "input", "className": "formly-col-3", "templateOptions": { "label": "Year", "type": "number", "required": true, "min": 1990, "max": 2026 } },
+                { "key": "vehicleMake", "type": "input", "className": "formly-col-3", "templateOptions": { "label": "Make", "required": true } },
+                { "key": "vehicleModel", "type": "input", "className": "formly-col-3", "templateOptions": { "label": "Model", "required": true } },
+                { "key": "vehicleVIN", "type": "input", "className": "formly-col-3", "templateOptions": { "label": "VIN", "maxLength": 17 } }
+              ]
+            },
+            {
+              "className": "formly-row",
+              "fieldGroup": [
+                { "key": "vehiclePrice", "type": "input", "className": "formly-col-6", "templateOptions": { "label": "Vehicle Price", "type": "number", "required": true, "min": 0, "addonLeft": { "text": "$" } } },
+                { "key": "downPayment", "type": "input", "className": "formly-col-6", "templateOptions": { "label": "Down Payment", "type": "number", "required": true, "min": 0, "addonLeft": { "text": "$" } } }
+              ]
+            }
+          ]
+        },
+        {
+          "templateOptions": { "label": "Loan Details" },
+          "fieldGroup": [
+            {
+              "className": "formly-row",
+              "fieldGroup": [
+                { "key": "loanAmount", "type": "input", "className": "formly-col-6", "templateOptions": { "label": "Loan Amount", "type": "number", "required": true, "min": 1000, "max": 100000, "addonLeft": { "text": "$" } } },
+                { "key": "termMonths", "type": "select", "className": "formly-col-6", "templateOptions": { "label": "Loan Term", "required": true, "options": [{ "label": "12 months", "value": 12 }, { "label": "24 months", "value": 24 }, { "label": "36 months", "value": 36 }, { "label": "48 months", "value": 48 }, { "label": "60 months", "value": 60 }, { "label": "72 months", "value": 72 }, { "label": "84 months", "value": 84 }] } }
+              ]
+            },
+            {
+              "className": "formly-row",
+              "fieldGroup": [
+                { "key": "employmentStatus", "type": "select", "className": "formly-col-6", "templateOptions": { "label": "Employment Status", "required": true, "options": [{ "label": "Employed", "value": "Employed" }, { "label": "Self-Employed", "value": "Self-Employed" }] } },
+                { "key": "annualIncome", "type": "input", "className": "formly-col-6", "templateOptions": { "label": "Annual Income", "type": "number", "required": true, "min": 0, "addonLeft": { "text": "$" } } }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "model": {}
+}

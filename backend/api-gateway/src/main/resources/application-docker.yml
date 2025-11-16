@@ -1,0 +1,63 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  
+  cloud:
+    gateway:
+      # Route Definitions
+      routes:
+        # Auth Service Routes
+        - id: auth-service
+          uri: http://auth-service:8081
+          predicates:
+            - Path=/api/auth/**
+          filters:
+            - RewritePath=/api/(?<segment>.*), /${segment}
+
+        # Application Service Routes
+        - id: application-service
+          uri: http://application-service:8086
+          predicates:
+            - Path=/api/applications/**
+          filters:
+            - RewritePath=/api/(?<segment>.*), /${segment}
+
+  # Redis Configuration for Rate Limiting
+  redis:
+    host: redis
+    port: 6379
+    timeout: 2000ms
+
+# Eureka Configuration - Disabled for Docker
+eureka:
+  client:
+    enabled: false
+    register-with-eureka: false
+    fetch-registry: false
+
+# Actuator Configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,gateway
+  endpoint:
+    health:
+      show-details: always
+
+# JWT Configuration
+jwt:
+  secret: ${JWT_SECRET:dGhpc2lzYXNlY3JldGtleWZvcmRlbW9wdXJwb3Nlc29ubHlkb25vdHVzZWlucHJvZHVjdGlvbg==}
+  expiration: 86400000 # 24 hours
+
+# Logging
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
+    reactor.netty: INFO
+    org.springframework.data.redis: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"

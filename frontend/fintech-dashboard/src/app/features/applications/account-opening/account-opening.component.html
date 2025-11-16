@@ -1,0 +1,308 @@
+<div class="container">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Account Opening Application</mat-card-title>
+      <mat-card-subtitle>Complete all steps to open your new account</mat-card-subtitle>
+    </mat-card-header>
+    
+    <mat-card-content>
+      <mat-stepper [linear]="true" #stepper>
+        <!-- Step 1: Personal Information -->
+        <mat-step [stepControl]="personalInfoForm">
+          <ng-template matStepLabel>Personal Information</ng-template>
+          
+          <form [formGroup]="personalInfoForm" class="stepper-content">
+            <h3>Applicant Information</h3>
+            
+            <div class="form-row">
+              <mat-form-field class="full-width">
+                <mat-label>Full Name</mat-label>
+                <input matInput formControlName="applicantName" required>
+                <mat-error *ngIf="personalInfoForm.get('applicantName')?.hasError('required')">
+                  Full name is required
+                </mat-error>
+              </mat-form-field>
+            </div>
+            
+            <div class="form-row">
+              <mat-form-field class="form-field">
+                <mat-label>Date of Birth</mat-label>
+                <input matInput [matDatepicker]="dobPicker" formControlName="dateOfBirth" required>
+                <mat-datepicker-toggle matSuffix [for]="dobPicker"></mat-datepicker-toggle>
+                <mat-datepicker #dobPicker></mat-datepicker>
+              </mat-form-field>
+              
+              <mat-form-field class="form-field">
+                <mat-label>SSN</mat-label>
+                <input matInput formControlName="ssn" placeholder="XXX-XX-XXXX" required>
+                <mat-error *ngIf="personalInfoForm.get('ssn')?.hasError('pattern')">
+                  Invalid SSN format
+                </mat-error>
+              </mat-form-field>
+            </div>
+            
+            <div class="form-row">
+              <mat-form-field class="form-field">
+                <mat-label>Email</mat-label>
+                <input matInput type="email" formControlName="email" required>
+                <mat-error *ngIf="personalInfoForm.get('email')?.hasError('email')">
+                  Invalid email address
+                </mat-error>
+              </mat-form-field>
+              
+              <mat-form-field class="form-field">
+                <mat-label>Phone Number</mat-label>
+                <input matInput formControlName="phoneNumber" placeholder="XXX-XXX-XXXX" required>
+              </mat-form-field>
+            </div>
+            
+            <h3>Address</h3>
+            
+            <div class="form-row">
+              <mat-form-field class="full-width">
+                <mat-label>Street Address</mat-label>
+                <input matInput formControlName="streetAddress" required>
+              </mat-form-field>
+            </div>
+            
+            <div class="form-row">
+              <mat-form-field class="form-field">
+                <mat-label>City</mat-label>
+                <input matInput formControlName="city" required>
+              </mat-form-field>
+              
+              <mat-form-field class="form-field">
+                <mat-label>State</mat-label>
+                <mat-select formControlName="state" required>
+                  <mat-option *ngFor="let state of states" [value]="state">
+                    {{ state }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+              
+              <mat-form-field class="form-field">
+                <mat-label>ZIP Code</mat-label>
+                <input matInput formControlName="zipCode" required>
+              </mat-form-field>
+            </div>
+            
+            <h3>Employment Information</h3>
+            
+            <div class="form-row">
+              <mat-form-field class="form-field">
+                <mat-label>Employment Status</mat-label>
+                <mat-select formControlName="employmentStatus" required>
+                  <mat-option *ngFor="let status of employmentStatuses" [value]="status">
+                    {{ status }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+              
+              <mat-form-field class="form-field">
+                <mat-label>Employer Name</mat-label>
+                <input matInput formControlName="employerName">
+              </mat-form-field>
+            </div>
+            
+            <div class="form-row">
+              <mat-form-field class="form-field">
+                <mat-label>Job Title</mat-label>
+                <input matInput formControlName="jobTitle">
+              </mat-form-field>
+              
+              <mat-form-field class="form-field">
+                <mat-label>Years at Job</mat-label>
+                <input matInput type="number" formControlName="yearsAtJob">
+              </mat-form-field>
+              
+              <mat-form-field class="form-field">
+                <mat-label>Annual Income</mat-label>
+                <input matInput type="number" formControlName="annualIncome" required>
+              </mat-form-field>
+            </div>
+            
+            <div class="action-buttons">
+              <button mat-raised-button color="primary" matStepperNext>Next</button>
+            </div>
+          </form>
+        </mat-step>
+        
+        <!-- Step 2: Account Details -->
+        <mat-step [stepControl]="accountDetailsForm">
+          <ng-template matStepLabel>Account Details</ng-template>
+          
+          <form [formGroup]="accountDetailsForm" class="stepper-content">
+            <h3>Select Account Type</h3>
+            
+            <mat-radio-group formControlName="accountType" (change)="onAccountTypeChange()" class="account-type-group">
+              <mat-radio-button *ngFor="let type of accountTypes" [value]="type.value" class="account-type-option">
+                <div class="account-type-content">
+                  <strong>{{ type.label }}</strong>
+                  <p>{{ type.description }}</p>
+                </div>
+              </mat-radio-button>
+            </mat-radio-group>
+            
+            <h3>Funding Information</h3>
+            
+            <div class="form-row">
+              <mat-form-field class="form-field">
+                <mat-label>Initial Deposit</mat-label>
+                <input matInput type="number" formControlName="initialDeposit" required>
+                <mat-hint>Minimum: ${{ getMinimumDeposit() }}</mat-hint>
+                <mat-error *ngIf="accountDetailsForm.get('initialDeposit')?.hasError('min')">
+                  Minimum deposit is ${{ getMinimumDeposit() }}
+                </mat-error>
+              </mat-form-field>
+              
+              <mat-form-field class="form-field">
+                <mat-label>Funding Source</mat-label>
+                <mat-select formControlName="fundingSource" required>
+                  <mat-option value="Transfer from another bank">Transfer from another bank</mat-option>
+                  <mat-option value="Check">Check</mat-option>
+                  <mat-option value="Cash">Cash</mat-option>
+                  <mat-option value="Wire Transfer">Wire Transfer</mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+            
+            <h3>Account Preferences</h3>
+            
+            <div class="checkbox-group">
+              <mat-checkbox formControlName="monthlyDirectDeposit">
+                I will set up monthly direct deposit
+              </mat-checkbox>
+              
+              <mat-form-field class="form-field" *ngIf="accountDetailsForm.get('monthlyDirectDeposit')?.value">
+                <mat-label>Estimated Monthly Deposit</mat-label>
+                <input matInput type="number" formControlName="estimatedMonthlyDeposit">
+              </mat-form-field>
+            </div>
+            
+            <div class="checkbox-group">
+              <mat-checkbox formControlName="paperlessStatements">
+                Enroll in paperless statements
+              </mat-checkbox>
+              
+              <mat-checkbox formControlName="debitCard">
+                Request debit card
+              </mat-checkbox>
+            </div>
+            
+            <div class="action-buttons">
+              <button mat-button matStepperPrevious>Back</button>
+              <button mat-raised-button color="primary" matStepperNext>Next</button>
+            </div>
+          </form>
+        </mat-step>
+        
+        <!-- Step 3: Joint Applicant (Optional) -->
+        <mat-step [stepControl]="jointApplicantForm">
+          <ng-template matStepLabel>Joint Applicant</ng-template>
+          
+          <form [formGroup]="jointApplicantForm" class="stepper-content">
+            <h3>Joint Account Holder</h3>
+            
+            <mat-checkbox formControlName="isJointAccount" class="joint-checkbox">
+              Add a joint account holder
+            </mat-checkbox>
+            
+            <div *ngIf="jointApplicantForm.get('isJointAccount')?.value" class="joint-applicant-fields">
+              <div class="form-row">
+                <mat-form-field class="full-width">
+                  <mat-label>Joint Applicant Name</mat-label>
+                  <input matInput formControlName="jointApplicantName" required>
+                </mat-form-field>
+              </div>
+              
+              <div class="form-row">
+                <mat-form-field class="form-field">
+                  <mat-label>SSN</mat-label>
+                  <input matInput formControlName="jointApplicantSSN" placeholder="XXX-XX-XXXX" required>
+                </mat-form-field>
+                
+                <mat-form-field class="form-field">
+                  <mat-label>Date of Birth</mat-label>
+                  <input matInput [matDatepicker]="jointDobPicker" formControlName="jointApplicantDateOfBirth" required>
+                  <mat-datepicker-toggle matSuffix [for]="jointDobPicker"></mat-datepicker-toggle>
+                  <mat-datepicker #jointDobPicker></mat-datepicker>
+                </mat-form-field>
+              </div>
+              
+              <div class="form-row">
+                <mat-form-field class="form-field">
+                  <mat-label>Phone Number</mat-label>
+                  <input matInput formControlName="jointApplicantPhone">
+                </mat-form-field>
+                
+                <mat-form-field class="form-field">
+                  <mat-label>Email</mat-label>
+                  <input matInput type="email" formControlName="jointApplicantEmail">
+                </mat-form-field>
+              </div>
+              
+              <div class="form-row">
+                <mat-form-field class="full-width">
+                  <mat-label>Relationship to Primary Applicant</mat-label>
+                  <mat-select formControlName="jointApplicantRelationship">
+                    <mat-option value="Spouse">Spouse</mat-option>
+                    <mat-option value="Domestic Partner">Domestic Partner</mat-option>
+                    <mat-option value="Parent">Parent</mat-option>
+                    <mat-option value="Child">Child</mat-option>
+                    <mat-option value="Sibling">Sibling</mat-option>
+                    <mat-option value="Other">Other</mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </div>
+            </div>
+            
+            <div class="action-buttons">
+              <button mat-button matStepperPrevious>Back</button>
+              <button mat-raised-button color="primary" matStepperNext>Next</button>
+            </div>
+          </form>
+        </mat-step>
+        
+        <!-- Step 4: Review & Submit -->
+        <mat-step>
+          <ng-template matStepLabel>Review & Submit</ng-template>
+          
+          <div class="stepper-content">
+            <h3>Review Your Application</h3>
+            
+            <div class="review-section">
+              <h4>Personal Information</h4>
+              <p><strong>Name:</strong> {{ personalInfoForm.value.applicantName }}</p>
+              <p><strong>Email:</strong> {{ personalInfoForm.value.email }}</p>
+              <p><strong>Phone:</strong> {{ personalInfoForm.value.phoneNumber }}</p>
+              <p><strong>Address:</strong> {{ personalInfoForm.value.streetAddress }}, {{ personalInfoForm.value.city }}, {{ personalInfoForm.value.state }} {{ personalInfoForm.value.zipCode }}</p>
+              <p><strong>Annual Income:</strong> ${{ personalInfoForm.value.annualIncome | number:'1.2-2' }}</p>
+            </div>
+            
+            <div class="review-section">
+              <h4>Account Details</h4>
+              <p><strong>Account Type:</strong> {{ accountDetailsForm.value.accountType }}</p>
+              <p><strong>Initial Deposit:</strong> ${{ accountDetailsForm.value.initialDeposit | number:'1.2-2' }}</p>
+              <p><strong>Funding Source:</strong> {{ accountDetailsForm.value.fundingSource }}</p>
+              <p><strong>Paperless Statements:</strong> {{ accountDetailsForm.value.paperlessStatements ? 'Yes' : 'No' }}</p>
+              <p><strong>Debit Card:</strong> {{ accountDetailsForm.value.debitCard ? 'Yes' : 'No' }}</p>
+            </div>
+            
+            <div class="review-section" *ngIf="jointApplicantForm.value.isJointAccount">
+              <h4>Joint Account Holder</h4>
+              <p><strong>Name:</strong> {{ jointApplicantForm.value.jointApplicantName }}</p>
+              <p><strong>Relationship:</strong> {{ jointApplicantForm.value.jointApplicantRelationship }}</p>
+            </div>
+            
+            <div class="action-buttons">
+              <button mat-button matStepperPrevious>Back</button>
+              <button mat-raised-button color="primary" (click)="onSubmit()" [disabled]="isSubmitting">
+                {{ isSubmitting ? 'Submitting...' : 'Submit Application' }}
+              </button>
+            </div>
+          </div>
+        </mat-step>
+      </mat-stepper>
+    </mat-card-content>
+  </mat-card>
+</div>

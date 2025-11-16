@@ -1,0 +1,193 @@
+
+Create a complete, production-ready demo FinTech Dashboard application with the following specifications:
+
+## Project Overview
+Build a sanitized demo financial technology dashboard that showcases enterprise-grade architecture without using real financial data or sensitive information.
+
+## Technology Stack
+- **Frontend**: Angular 17+ with TypeScript
+- **Backend**: Spring Boot 3.x with Java 17+
+- **Database**: PostgreSQL or MySQL
+- **Cloud**: AWS services (S3, RDS, EC2/ECS)
+- **Build Tools**: Maven/Gradle for backend, npm/Angular CLI for frontend
+
+## Core Features to Implement
+
+### 1. Authentication & Authorization
+- JWT-based authentication system
+- Login/Logout functionality
+- Password hashing with BCrypt
+- Session management
+- Token refresh mechanism
+- Demo credentials clearly labeled (e.g., demo@fintech.com / Demo123!)
+
+### 2. Role-Based Access Control (RBAC)
+Implement three user roles with different permissions:
+- **Admin**: Full access to all features, user management
+- **Manager**: View all transactions, generate reports, limited user access
+- **User**: View own transactions, personal dashboard only
+
+Create role-based route guards in Angular and Spring Security authorization
+
+### 3. Transaction History Module
+- Paginated transaction list with sorting and filtering
+- Search by date range, amount, transaction type, status
+- Transaction details view (modal/separate page)
+- Export functionality (CSV/PDF)
+- Transaction categories: Payment, Transfer, Deposit, Withdrawal, Refund
+- Status indicators: Pending, Completed, Failed, Cancelled
+
+### 4. Dashboard with Charts & Visualizations
+Use Chart.js or ng2-charts for:
+- Line chart: Transaction volume over time (last 30 days)
+- Pie chart: Transaction distribution by category
+- Bar chart: Monthly spending comparison
+- KPI cards: Total balance, monthly transactions, pending amount, account status
+- Recent transactions widget (last 5-10)
+- Quick actions panel
+
+### 5. Data Requirements
+Generate realistic but clearly fake demo data:
+- 50-100 sample transactions with varied amounts ($10 - $5,000)
+- 5-10 demo user accounts
+- Transaction dates spanning last 3-6 months
+- Use obvious fake names (e.g., "John Demo", "Jane Sample")
+- Account numbers like "DEMO-ACC-001"
+- Include disclaimer: "All data is simulated for demonstration purposes only"
+
+## Technical Requirements
+
+### Frontend (Angular)
+```
+Structure:
+/src
+  /app
+    /core
+      /guards (auth.guard.ts, role.guard.ts)
+      /interceptors (auth.interceptor.ts, error.interceptor.ts)
+      /services (auth.service.ts, api.service.ts)
+    /features
+      /auth (login, register components)
+      /dashboard (dashboard component with charts)
+      /transactions (list, detail components)
+      /users (admin panel - if role is admin)
+    /shared
+      /components (header, sidebar, loader)
+      /models (user.model.ts, transaction.model.ts)
+      /pipes
+```
+
+Key implementations:
+- Angular Material or PrimeNG for UI components
+- Reactive Forms for all inputs
+- RxJS for state management
+- Environment-based configuration (dev/prod)
+- Lazy loading for feature modules
+- Error handling with user-friendly messages
+
+### Backend (Spring Boot)
+```
+Structure:
+/src/main/java
+  /com/fintech/demo
+    /config (SecurityConfig, CorsConfig, SwaggerConfig)
+    /controller (AuthController, TransactionController, UserController)
+    /dto (request/response objects)
+    /entity (User, Transaction, Role)
+    /repository (JPA repositories)
+    /service (business logic)
+    /security (JWT utilities, UserDetailsService)
+    /exception (custom exceptions, global handler)
+```
+
+Implement:
+- RESTful API endpoints with proper HTTP methods
+- Spring Security with JWT
+- JPA/Hibernate for database operations
+- Input validation with @Valid annotations
+- Exception handling with @ControllerAdvice
+- API documentation with Swagger/OpenAPI
+- CORS configuration for Angular frontend
+- Logging with SLF4J
+
+### Database Schema
+```sql
+Tables needed:
+- users (id, username, email, password_hash, role, created_at, updated_at)
+- roles (id, name, description)
+- transactions (id, user_id, amount, type, category, status, description, date, created_at)
+- accounts (id, user_id, account_number, balance, account_type)
+```
+
+Include:
+- Foreign key relationships
+- Indexes on frequently queried columns
+- Sample data SQL script (data.sql)
+- Database migration scripts (Flyway/Liquibase optional)
+
+### AWS Integration
+- **S3**: Store exported reports (CSV/PDF)
+- **RDS**: Host PostgreSQL/MySQL database
+- **EC2/ECS**: Application deployment configuration
+- Include application.properties with AWS SDK configuration
+- Environment variables for AWS credentials (never hardcode)
+- IAM role example configuration
+
+## Security Best Practices
+- Never commit sensitive credentials
+- Use environment variables for all secrets
+- Implement CORS properly
+- Add rate limiting on authentication endpoints
+- SQL injection prevention with prepared statements
+- XSS prevention with Angular's built-in sanitization
+- CSRF protection
+- Include security headers
+
+## Documentation to Include
+1. **README.md**: 
+   - Project description
+   - Setup instructions (prerequisites, installation, running locally)
+   - Demo credentials
+   - Technology stack
+   - Project structure
+   - API endpoints
+   - Screenshots
+
+2. **API Documentation**: Swagger UI accessible endpoint
+
+3. **Comments**: Well-commented code explaining complex logic
+
+4. **Environment Setup**:
+```
+   frontend/.env.example
+   backend/application.properties.example
+```
+
+## Additional Requirements
+- Responsive design (mobile, tablet, desktop)
+- Loading states and spinners
+- Error boundaries and fallback UI
+- Toast notifications for user actions
+- Confirmation dialogs for sensitive operations
+- Accessibility considerations (ARIA labels, keyboard navigation)
+- Unit tests for critical services (at least 50% coverage goal)
+- Docker Compose file for local development
+- CI/CD pipeline configuration example (GitHub Actions/Jenkins)
+
+## Deliverables
+1. Complete Angular frontend project
+2. Complete Spring Boot backend project
+3. SQL scripts for database setup
+4. Docker configuration files
+5. README with comprehensive setup guide
+6. Postman collection for API testing
+7. Sample .env files for configuration
+
+## Important Notes
+- Add prominent disclaimers that this is DEMO data only
+- Use clearly fake data that couldn't be mistaken for real financial information
+- Include MIT or Apache 2.0 license
+- Ensure the app is production-ready in terms of code quality but clearly marked as demo/educational
+- Make it easy to customize and extend
+
+Generate clean, maintainable, well-structured code following industry best practices and SOLID principles.

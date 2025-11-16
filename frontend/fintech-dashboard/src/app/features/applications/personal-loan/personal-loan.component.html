@@ -1,0 +1,169 @@
+<div class="personal-loan-container">
+  <div class="application-header">
+    <h1>Personal Loan Application</h1>
+    <p>Complete all sections to apply for a personal loan</p>
+  </div>
+
+  <mat-stepper #stepper linear>
+    <!-- Step 1: Personal Information -->
+    <mat-step [stepControl]="personalInfoForm" label="Personal Information">
+      <form [formGroup]="personalInfoForm">
+        <mat-card>
+          <mat-card-content>
+            <h2>Personal Information</h2>
+            
+            <div class="form-row">
+              <mat-form-field appearance="outline">
+                <mat-label>Full Name</mat-label>
+                <input matInput formControlName="applicantName" placeholder="John Doe">
+                <mat-error *ngIf="personalInfoForm.get('applicantName')?.hasError('required')">
+                  Name is required
+                </mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Date of Birth</mat-label>
+                <input matInput [matDatepicker]="picker" formControlName="dateOfBirth">
+                <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                <mat-datepicker #picker></mat-datepicker>
+              </mat-form-field>
+            </div>
+
+            <div class="form-row">
+              <mat-form-field appearance="outline">
+                <mat-label>SSN</mat-label>
+                <input matInput formControlName="ssn" placeholder="123-45-6789">
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Email</mat-label>
+                <input matInput type="email" formControlName="email">
+              </mat-form-field>
+            </div>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Phone Number</mat-label>
+              <input matInput formControlName="phoneNumber" placeholder="123-456-7890">
+            </mat-form-field>
+
+            <h3>Address</h3>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Street Address</mat-label>
+              <input matInput formControlName="streetAddress">
+            </mat-form-field>
+
+            <div class="form-row">
+              <mat-form-field appearance="outline">
+                <mat-label>City</mat-label>
+                <input matInput formControlName="city">
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>State</mat-label>
+                <mat-select formControlName="state">
+                  <mat-option *ngFor="let state of states" [value]="state">{{state}}</mat-option>
+                </mat-select>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>ZIP Code</mat-label>
+                <input matInput formControlName="zipCode">
+              </mat-form-field>
+            </div>
+
+            <h3>Employment</h3>
+            <div class="form-row">
+              <mat-form-field appearance="outline">
+                <mat-label>Employment Status</mat-label>
+                <mat-select formControlName="employmentStatus">
+                  <mat-option *ngFor="let status of employmentStatuses" [value]="status">{{status}}</mat-option>
+                </mat-select>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Annual Income</mat-label>
+                <input matInput type="number" formControlName="annualIncome">
+              </mat-form-field>
+            </div>
+
+            <div class="button-row">
+              <button mat-raised-button color="primary" matStepperNext>Next</button>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </form>
+    </mat-step>
+
+    <!-- Step 2: Financial Information -->
+    <mat-step [stepControl]="financialInfoForm" label="Financial Information">
+      <form [formGroup]="financialInfoForm">
+        <mat-card>
+          <mat-card-content>
+            <h2>Financial Information</h2>
+            
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Credit Score</mat-label>
+              <input matInput type="number" formControlName="creditScore">
+            </mat-form-field>
+
+            <div class="form-row">
+              <mat-form-field appearance="outline">
+                <mat-label>Monthly Housing Payment</mat-label>
+                <input matInput type="number" formControlName="monthlyHousingPayment">
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Other Monthly Debt Payments</mat-label>
+                <input matInput type="number" formControlName="otherMonthlyDebtPayments">
+              </mat-form-field>
+            </div>
+
+            <div class="button-row">
+              <button mat-button matStepperPrevious>Back</button>
+              <button mat-raised-button color="primary" matStepperNext>Next</button>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </form>
+    </mat-step>
+
+    <!-- Step 3: Loan Details -->
+    <mat-step [stepControl]="loanDetailsForm" label="Loan Details">
+      <form [formGroup]="loanDetailsForm">
+        <mat-card>
+          <mat-card-content>
+            <h2>Loan Details</h2>
+            
+            <div class="form-row">
+              <mat-form-field appearance="outline">
+                <mat-label>Loan Amount</mat-label>
+                <input matInput type="number" formControlName="loanAmount">
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Loan Term (months)</mat-label>
+                <mat-select formControlName="loanTerm">
+                  <mat-option *ngFor="let term of loanTerms" [value]="term">{{term}} months</mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Loan Purpose</mat-label>
+              <mat-select formControlName="loanPurpose">
+                <mat-option *ngFor="let purpose of loanPurposes" [value]="purpose">{{purpose}}</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <div class="button-row">
+              <button mat-button matStepperPrevious>Back</button>
+              <button mat-raised-button color="primary" (click)="onSubmit()" [disabled]="isSubmitting">
+                {{ isSubmitting ? 'Submitting...' : 'Submit Application' }}
+              </button>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </form>
+    </mat-step>
+  </mat-stepper>
+</div>

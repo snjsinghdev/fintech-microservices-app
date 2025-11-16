@@ -1,0 +1,171 @@
+services:
+  # Infrastructure Services
+  # PostgreSQL Database
+  postgres:
+    image: postgres:14-alpine
+    container_name: fintech-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: fintech123
+      POSTGRES_DB: postgres
+      POSTGRES_HOST_AUTH_METHOD: md5
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ../database/scripts:/docker-entrypoint-initdb.d:ro
+    networks:
+      - fintech-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis for Rate Limiting
+  redis:
+    image: redis:7-alpine
+    container_name: fintech-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - fintech-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # RabbitMQ Message Broker
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: fintech-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    ports:
+      - "5672:5672"   # AMQP port
+      - "15672:15672" # Management UI
+    networks:
+      - fintech-network
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Backend Services
+  # API Gateway
+  api-gateway:
+    build:
+      context: ../backend/api-gateway
+      dockerfile: Dockerfile
+    container_name: api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_REDIS_HOST: redis
+      SPRING_REDIS_PORT: 6379
+      JWT_SECRET: dGhpc2lzYXNlY3JldGtleWZvcmRlbW9wdXJwb3Nlc29ubHlkb25vdHVzZWlucHJvZHVjdGlvbg==
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - fintech-network
+    restart: unless-stopped
+
+  # Auth Service
+  auth-service:
+    build:
+      context: ../backend/auth-service
+      dockerfile: Dockerfile
+    container_name: auth-service
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/auth_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: fintech123
+      JWT_SECRET: dGhpc2lzYXNlY3JldGtleWZvcmRlbW9wdXJwb3Nlc29ubHlkb25vdHVzZWlucHJvZHVjdGlvbg==
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - fintech-network
+    restart: unless-stopped
+
+  # Application Service
+  application-service:
+    build:
+      context: ../backend/application-service
+      dockerfile: Dockerfile
+    container_name: application-service
+    ports:
+      - "8086:8086"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/application_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: fintech123
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: guest
+      SPRING_RABBITMQ_PASSWORD: guest
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - fintech-network
+    restart: unless-stopped
+
+  # Form Config Service (Form Builder)
+  form-config-service:
+    build:
+      context: ../backend/form-config-service
+      dockerfile: Dockerfile
+    container_name: form-config-service
+    ports:
+      - "8087:8087"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/formconfig_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: fintech123
+      LOGGING_LEVEL_COM_FINTECH_DEMO: DEBUG
+      SPRINGDOC_API_DOCS_PATH: /api-docs
+      SPRINGDOC_SWAGGER_UI_PATH: /swagger-ui.html
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - fintech-network
+    restart: unless-stopped
+
+  # Frontend (Angular)
+  frontend:
+    build:
+      context: ../frontend/fintech-dashboard
+      dockerfile: Dockerfile
+    container_name: fintech-frontend
+    ports:
+      - "4200:80"
+    environment:
+      API_URL: http://localhost:8080
+    depends_on:
+      - api-gateway
+    networks:
+      - fintech-network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  fintech-network:
+    driver: bridge
+    name: fintech-network

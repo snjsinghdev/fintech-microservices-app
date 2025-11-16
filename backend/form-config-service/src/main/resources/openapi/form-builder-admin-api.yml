@@ -1,0 +1,1690 @@
+openapi: 3.0.3
+info:
+  title: Form Builder Admin API
+  description: |
+    Comprehensive API for Form Builder Administration Platform.
+    
+    **Features:**
+    - Form Management (CRUD, Publish, Clone)
+    - Multi-page Form Configuration
+    - Field Management with Formly Integration
+    - Conditional Routing Logic
+    - Dynamic Field Visibility Rules
+    - Version Control & Rollback
+    - Product Configuration Mapping
+    - Complete Audit Trail
+    
+    **Access:**
+    - SUPERADMIN: Full access to all operations
+    - ADMIN: Limited to assigned products
+    - VIEWER: Read-only access
+  version: 1.0.0
+  contact:
+    name: Form Builder Platform Team
+    email: support@fintech.com
+
+servers:
+  - url: http://localhost:8087
+    description: Local Development Server
+  - url: http://localhost:8080/form-config
+    description: API Gateway (Production)
+
+tags:
+  - name: Form Management
+    description: CRUD operations for form definitions
+  - name: Page Management
+    description: Multi-page form configuration
+  - name: Field Management
+    description: Dynamic field configuration with Formly
+  - name: Route Management
+    description: Conditional navigation routing
+  - name: Rule Management
+    description: Conditional visibility rules
+  - name: Version Control
+    description: Form versioning and rollback
+  - name: Product Configuration
+    description: Product-to-form mapping
+
+security:
+  - bearerAuth: []
+
+paths:
+  # ========================================
+  # FORM MANAGEMENT
+  # ========================================
+  /api/admin/forms:
+    get:
+      tags:
+        - Form Management
+      summary: List all forms
+      description: Retrieve paginated list of all form definitions with filtering and sorting
+      operationId: listForms
+      parameters:
+        - name: page
+          in: query
+          description: Page number (0-indexed)
+          schema:
+            type: integer
+            default: 0
+            minimum: 0
+        - name: size
+          in: query
+          description: Page size
+          schema:
+            type: integer
+            default: 20
+            minimum: 1
+            maximum: 100
+        - name: status
+          in: query
+          description: Filter by form status
+          schema:
+            type: string
+            enum: [DRAFT, PUBLISHED, ARCHIVED]
+        - name: formType
+          in: query
+          description: Filter by form type
+          schema:
+            type: string
+        - name: search
+          in: query
+          description: Search in form name and description
+          schema:
+            type: string
+        - name: sort
+          in: query
+          description: Sort field (e.g., createdAt, name)
+          schema:
+            type: string
+            default: createdAt
+        - name: direction
+          in: query
+          description: Sort direction
+          schema:
+            type: string
+            enum: [ASC, DESC]
+            default: DESC
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FormListResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+
+    post:
+      tags:
+        - Form Management
+      summary: Create new form
+      description: Create a new form definition (DRAFT status by default)
+      operationId: createForm
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateFormRequest'
+      responses:
+        '201':
+          description: Form created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FormDetailResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+
+  /api/admin/forms/{formId}:
+    get:
+      tags:
+        - Form Management
+      summary: Get form details
+      description: Retrieve complete form configuration including pages, fields, routes
+      operationId: getFormById
+      parameters:
+        - $ref: '#/components/parameters/FormIdParam'
+        - name: includePages
+          in: query
+          description: Include page details
+          schema:
+            type: boolean
+            default: true
+        - name: includeFields
+          in: query
+          description: Include field details
+          schema:
+            type: boolean
+            default: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FormDetailResponse'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+
+    put:
+      tags:
+        - Form Management
+      summary: Update form
+      description: Update form metadata (name, description, settings)
+      operationId: updateForm
+      parameters:
+        - $ref: '#/components/parameters/FormIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateFormRequest'
+      responses:
+        '200':
+          description: Form updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FormDetailResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+
+    delete:
+      tags:
+        - Form Management
+      summary: Delete form
+      description: Soft delete form (sets status to ARCHIVED)
+      operationId: deleteForm
+      parameters:
+        - $ref: '#/components/parameters/FormIdParam'
+        - name: permanent
+          in: query
+          description: Permanently delete (cannot be undone)
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '204':
+          description: Form deleted successfully
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '409':
+          description: Cannot delete published form
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/admin/forms/{formId}/publish:
+    post:
+      tags:
+        - Form Management
+      summary: Publish form
+      description: |
+        Publish form to make it available for runtime use.
+        Creates a new version snapshot automatically.
+      operationId: publishForm
+      parameters:
+        - $ref: '#/components/parameters/FormIdParam'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                versionNotes:
+                  type: string
+                  description: Release notes for this version
+      responses:
+        '200':
+          description: Form published successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FormDetailResponse'
+        '400':
+          description: Form validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+
+  /api/admin/forms/{formId}/clone:
+    post:
+      tags:
+        - Form Management
+      summary: Clone form
+      description: Create a copy of existing form with all pages, fields, and routes
+      operationId: cloneForm
+      parameters:
+        - $ref: '#/components/parameters/FormIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - newFormType
+              properties:
+                newFormType:
+                  type: string
+                  example: "CREDIT_CARD_V2"
+                newFormName:
+                  type: string
+                  example: "Credit Card Application V2"
+                includeRoutes:
+                  type: boolean
+                  default: true
+                includeRules:
+                  type: boolean
+                  default: true
+      responses:
+        '201':
+          description: Form cloned successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FormDetailResponse'
+
+  # ========================================
+  # PAGE MANAGEMENT
+  # ========================================
+  /api/admin/forms/{formId}/pages:
+    get:
+      tags:
+        - Page Management
+      summary: List form pages
+      description: Get all pages for a form in sequence order
+      operationId: listPages
+      parameters:
+        - $ref: '#/components/parameters/FormIdParam'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PageResponse'
+
+    post:
+      tags:
+        - Page Management
+      summary: Add page to form
+      description: Create a new page in the form
+      operationId: createPage
+      parameters:
+        - $ref: '#/components/parameters/FormIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePageRequest'
+      responses:
+        '201':
+          description: Page created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageResponse'
+
+  /api/admin/forms/{formId}/pages/{pageId}:
+    get:
+      tags:
+        - Page Management
+      summary: Get page details
+      description: Retrieve page with all fields
+      operationId: getPageById
+      parameters:
+        - $ref: '#/components/parameters/FormIdParam'
+        - $ref: '#/components/parameters/PageIdParam'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageResponse'
+
+    put:
+      tags:
+        - Page Management
+      summary: Update page
+      description: Update page metadata and configuration
+      operationId: updatePage
+      parameters:
+        - $ref: '#/components/parameters/FormIdParam'
+        - $ref: '#/components/parameters/PageIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdatePageRequest'
+      responses:
+        '200':
+          description: Page updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageResponse'
+
+    delete:
+      tags:
+        - Page Management
+      summary: Delete page
+      description: Remove page from form (cannot delete if it has dependencies)
+      operationId: deletePage
+      parameters:
+        - $ref: '#/components/parameters/FormIdParam'
+        - $ref: '#/components/parameters/PageIdParam'
+      responses:
+        '204':
+          description: Page deleted successfully
+        '409':
+          description: Page has dependencies (routes, etc.)
+
+  /api/admin/forms/{formId}/pages/reorder:
+    put:
+      tags:
+        - Page Management
+      summary: Reorder pages
+      description: Update page sequence numbers
+      operationId: reorderPages
+      parameters:
+        - $ref: '#/components/parameters/FormIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - pageOrder
+              properties:
+                pageOrder:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      pageId:
+                        type: integer
+                        format: int64
+                      sequence:
+                        type: integer
+              example:
+                pageOrder:
+                  - pageId: 101
+                    sequence: 1
+                  - pageId: 102
+                    sequence: 2
+      responses:
+        '200':
+          description: Pages reordered successfully
+
+  # ========================================
+  # FIELD MANAGEMENT
+  # ========================================
+  /api/admin/pages/{pageId}/fields:
+    get:
+      tags:
+        - Field Management
+      summary: List page fields
+      description: Get all fields for a page in display order
+      operationId: listFields
+      parameters:
+        - $ref: '#/components/parameters/PageIdParam'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FieldResponse'
+
+    post:
+      tags:
+        - Field Management
+      summary: Add field to page
+      description: Create a new field with Formly configuration
+      operationId: createField
+      parameters:
+        - $ref: '#/components/parameters/PageIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateFieldRequest'
+      responses:
+        '201':
+          description: Field created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FieldResponse'
+
+  /api/admin/pages/{pageId}/fields/{fieldId}:
+    get:
+      tags:
+        - Field Management
+      summary: Get field details
+      description: Retrieve field configuration
+      operationId: getFieldById
+      parameters:
+        - $ref: '#/components/parameters/PageIdParam'
+        - $ref: '#/components/parameters/FieldIdParam'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FieldResponse'
+
+    put:
+      tags:
+        - Field Management
+      summary: Update field
+      description: Update field configuration and Formly properties
+      operationId: updateField
+      parameters:
+        - $ref: '#/components/parameters/PageIdParam'
+        - $ref: '#/components/parameters/FieldIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateFieldRequest'
+      responses:
+        '200':
+          description: Field updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FieldResponse'
+
+    delete:
+      tags:
+        - Field Management
+      summary: Delete field
+      description: Remove field from page
+      operationId: deleteField
+      parameters:
+        - $ref: '#/components/parameters/PageIdParam'
+        - $ref: '#/components/parameters/FieldIdParam'
+      responses:
+        '204':
+          description: Field deleted successfully
+
+  /api/admin/pages/{pageId}/fields/reorder:
+    put:
+      tags:
+        - Field Management
+      summary: Reorder fields
+      description: Update field display order
+      operationId: reorderFields
+      parameters:
+        - $ref: '#/components/parameters/PageIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - fieldOrder
+              properties:
+                fieldOrder:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      fieldId:
+                        type: integer
+                        format: int64
+                      displayOrder:
+                        type: integer
+      responses:
+        '200':
+          description: Fields reordered successfully
+
+  # ========================================
+  # ROUTE MANAGEMENT
+  # ========================================
+  /api/admin/forms/{formId}/routes:
+    get:
+      tags:
+        - Route Management
+      summary: List form routes
+      description: Get all navigation routes for a form
+      operationId: listRoutes
+      parameters:
+        - $ref: '#/components/parameters/FormIdParam'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RouteResponse'
+
+    post:
+      tags:
+        - Route Management
+      summary: Create route
+      description: Add navigation route with conditional logic
+      operationId: createRoute
+      parameters:
+        - $ref: '#/components/parameters/FormIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateRouteRequest'
+      responses:
+        '201':
+          description: Route created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RouteResponse'
+
+  /api/admin/forms/{formId}/routes/{routeId}:
+    put:
+      tags:
+        - Route Management
+      summary: Update route
+      description: Modify route configuration
+      operationId: updateRoute
+      parameters:
+        - $ref: '#/components/parameters/FormIdParam'
+        - $ref: '#/components/parameters/RouteIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateRouteRequest'
+      responses:
+        '200':
+          description: Route updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RouteResponse'
+
+    delete:
+      tags:
+        - Route Management
+      summary: Delete route
+      description: Remove navigation route
+      operationId: deleteRoute
+      parameters:
+        - $ref: '#/components/parameters/FormIdParam'
+        - $ref: '#/components/parameters/RouteIdParam'
+      responses:
+        '204':
+          description: Route deleted successfully
+
+  # ========================================
+  # RULE MANAGEMENT
+  # ========================================
+  /api/admin/fields/{fieldId}/rules:
+    get:
+      tags:
+        - Rule Management
+      summary: List field rules
+      description: Get all conditional visibility rules for a field
+      operationId: listRules
+      parameters:
+        - $ref: '#/components/parameters/FieldIdParam'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RuleResponse'
+
+    post:
+      tags:
+        - Rule Management
+      summary: Create visibility rule
+      description: Add conditional rule for field visibility
+      operationId: createRule
+      parameters:
+        - $ref: '#/components/parameters/FieldIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateRuleRequest'
+      responses:
+        '201':
+          description: Rule created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RuleResponse'
+
+  /api/admin/fields/{fieldId}/rules/{ruleId}:
+    put:
+      tags:
+        - Rule Management
+      summary: Update rule
+      description: Modify conditional rule
+      operationId: updateRule
+      parameters:
+        - $ref: '#/components/parameters/FieldIdParam'
+        - $ref: '#/components/parameters/RuleIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateRuleRequest'
+      responses:
+        '200':
+          description: Rule updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RuleResponse'
+
+    delete:
+      tags:
+        - Rule Management
+      summary: Delete rule
+      description: Remove conditional rule
+      operationId: deleteRule
+      parameters:
+        - $ref: '#/components/parameters/FieldIdParam'
+        - $ref: '#/components/parameters/RuleIdParam'
+      responses:
+        '204':
+          description: Rule deleted successfully
+
+  /api/admin/rules/test:
+    post:
+      tags:
+        - Rule Management
+      summary: Test rule evaluation
+      description: Test how a rule evaluates against sample data
+      operationId: testRule
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - rule
+                - testData
+              properties:
+                rule:
+                  $ref: '#/components/schemas/CreateRuleRequest'
+                testData:
+                  type: object
+                  additionalProperties: true
+                  example:
+                    loanAmount: 50000
+                    employmentType: "FULL_TIME"
+      responses:
+        '200':
+          description: Rule evaluation result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: boolean
+                  evaluatedAt:
+                    type: string
+                    format: date-time
+                  details:
+                    type: string
+
+  # ========================================
+  # VERSION CONTROL
+  # ========================================
+  /api/admin/forms/{formId}/versions:
+    get:
+      tags:
+        - Version Control
+      summary: List form versions
+      description: Get version history for a form
+      operationId: listVersions
+      parameters:
+        - $ref: '#/components/parameters/FormIdParam'
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 0
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  versions:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/VersionResponse'
+                  totalElements:
+                    type: integer
+                  currentVersion:
+                    type: integer
+
+    post:
+      tags:
+        - Version Control
+      summary: Create version snapshot
+      description: Manually create a version snapshot of current form state
+      operationId: createVersion
+      parameters:
+        - $ref: '#/components/parameters/FormIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - versionNotes
+              properties:
+                versionNotes:
+                  type: string
+                  example: "Added credit score validation"
+                tags:
+                  type: array
+                  items:
+                    type: string
+                  example: ["release", "production"]
+      responses:
+        '201':
+          description: Version created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VersionResponse'
+
+  /api/admin/forms/{formId}/versions/{version}:
+    get:
+      tags:
+        - Version Control
+      summary: Get version details
+      description: Retrieve specific version snapshot
+      operationId: getVersion
+      parameters:
+        - $ref: '#/components/parameters/FormIdParam'
+        - name: version
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VersionResponse'
+
+  /api/admin/forms/{formId}/versions/{version}/rollback:
+    post:
+      tags:
+        - Version Control
+      summary: Rollback to version
+      description: Restore form to a previous version
+      operationId: rollbackVersion
+      parameters:
+        - $ref: '#/components/parameters/FormIdParam'
+        - name: version
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+                  example: "Rollback due to validation issues"
+      responses:
+        '200':
+          description: Rollback successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FormDetailResponse'
+
+  /api/admin/forms/{formId}/versions/compare:
+    get:
+      tags:
+        - Version Control
+      summary: Compare versions
+      description: Get diff between two versions
+      operationId: compareVersions
+      parameters:
+        - $ref: '#/components/parameters/FormIdParam'
+        - name: fromVersion
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: toVersion
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Comparison result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  differences:
+                    type: array
+                    items:
+                      type: object
+
+  # ========================================
+  # PRODUCT CONFIGURATION
+  # ========================================
+  /api/admin/products:
+    get:
+      tags:
+        - Product Configuration
+      summary: List product configurations
+      description: Get all product-to-form mappings
+      operationId: listProducts
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProductConfigResponse'
+
+    post:
+      tags:
+        - Product Configuration
+      summary: Create product configuration
+      description: Map a product to a form with specific settings
+      operationId: createProductConfig
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProductConfigRequest'
+      responses:
+        '201':
+          description: Product configuration created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductConfigResponse'
+
+  /api/admin/products/{productId}:
+    get:
+      tags:
+        - Product Configuration
+      summary: Get product configuration
+      description: Retrieve product configuration details
+      operationId: getProductConfig
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductConfigResponse'
+
+    put:
+      tags:
+        - Product Configuration
+      summary: Update product configuration
+      description: Modify product-form mapping
+      operationId: updateProductConfig
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProductConfigRequest'
+      responses:
+        '200':
+          description: Product configuration updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductConfigResponse'
+
+    delete:
+      tags:
+        - Product Configuration
+      summary: Delete product configuration
+      description: Remove product-form mapping
+      operationId: deleteProductConfig
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '204':
+          description: Product configuration deleted
+
+# ========================================
+# COMPONENTS
+# ========================================
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT token from auth-service
+
+  parameters:
+    FormIdParam:
+      name: formId
+      in: path
+      required: true
+      description: Form definition ID
+      schema:
+        type: integer
+        format: int64
+        
+    PageIdParam:
+      name: pageId
+      in: path
+      required: true
+      description: Form page ID
+      schema:
+        type: integer
+        format: int64
+        
+    FieldIdParam:
+      name: fieldId
+      in: path
+      required: true
+      description: Form field ID
+      schema:
+        type: integer
+        format: int64
+        
+    RouteIdParam:
+      name: routeId
+      in: path
+      required: true
+      description: Form route ID
+      schema:
+        type: integer
+        format: int64
+        
+    RuleIdParam:
+      name: ruleId
+      in: path
+      required: true
+      description: Conditional rule ID
+      schema:
+        type: integer
+        format: int64
+
+  schemas:
+    # ========== FORM SCHEMAS ==========
+    CreateFormRequest:
+      type: object
+      required:
+        - formType
+        - formName
+      properties:
+        formType:
+          type: string
+          example: "PERSONAL_LOAN_APPLICATION"
+        formName:
+          type: string
+          example: "Personal Loan Application Form"
+        description:
+          type: string
+        category:
+          type: string
+          example: "lending"
+        isMultiPage:
+          type: boolean
+          default: true
+        allowSaveProgress:
+          type: boolean
+          default: true
+        requiresAuthentication:
+          type: boolean
+          default: true
+        metadata:
+          type: object
+          additionalProperties: true
+
+    UpdateFormRequest:
+      type: object
+      properties:
+        formName:
+          type: string
+        description:
+          type: string
+        allowSaveProgress:
+          type: boolean
+        requiresAuthentication:
+          type: boolean
+        metadata:
+          type: object
+          additionalProperties: true
+
+    FormListResponse:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/FormSummary'
+        totalElements:
+          type: integer
+        totalPages:
+          type: integer
+        currentPage:
+          type: integer
+        pageSize:
+          type: integer
+
+    FormSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        formType:
+          type: string
+        formName:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+          enum: [DRAFT, PUBLISHED, ARCHIVED]
+        version:
+          type: integer
+        pageCount:
+          type: integer
+        fieldCount:
+          type: integer
+        createdBy:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        lastModifiedAt:
+          type: string
+          format: date-time
+
+    FormDetailResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        formType:
+          type: string
+        formName:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+          enum: [DRAFT, PUBLISHED, ARCHIVED]
+        version:
+          type: integer
+        isMultiPage:
+          type: boolean
+        allowSaveProgress:
+          type: boolean
+        requiresAuthentication:
+          type: boolean
+        metadata:
+          type: object
+          additionalProperties: true
+        pages:
+          type: array
+          items:
+            $ref: '#/components/schemas/PageResponse'
+        routes:
+          type: array
+          items:
+            $ref: '#/components/schemas/RouteResponse'
+        createdBy:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        lastModifiedBy:
+          type: string
+        lastModifiedAt:
+          type: string
+          format: date-time
+
+    # ========== PAGE SCHEMAS ==========
+    CreatePageRequest:
+      type: object
+      required:
+        - pageKey
+        - pageTitle
+        - sequence
+      properties:
+        pageKey:
+          type: string
+          example: "personal_information"
+        pageTitle:
+          type: string
+          example: "Personal Information"
+        pageDescription:
+          type: string
+        sequence:
+          type: integer
+        isConditional:
+          type: boolean
+          default: false
+        validationRules:
+          type: object
+          additionalProperties: true
+
+    UpdatePageRequest:
+      type: object
+      properties:
+        pageTitle:
+          type: string
+        pageDescription:
+          type: string
+        sequence:
+          type: integer
+        isConditional:
+          type: boolean
+        validationRules:
+          type: object
+
+    PageResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        pageKey:
+          type: string
+        pageTitle:
+          type: string
+        pageDescription:
+          type: string
+        sequence:
+          type: integer
+        isConditional:
+          type: boolean
+        validationRules:
+          type: object
+        fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/FieldResponse'
+        fieldCount:
+          type: integer
+
+    # ========== FIELD SCHEMAS ==========
+    CreateFieldRequest:
+      type: object
+      required:
+        - fieldKey
+        - fieldLabel
+        - fieldType
+      properties:
+        fieldKey:
+          type: string
+          example: "annual_income"
+        fieldLabel:
+          type: string
+          example: "Annual Income"
+        fieldType:
+          type: string
+          example: "input"
+        inputType:
+          type: string
+          example: "number"
+        displayOrder:
+          type: integer
+        isRequired:
+          type: boolean
+          default: false
+        isConditional:
+          type: boolean
+          default: false
+        defaultValue:
+          type: string
+        placeholder:
+          type: string
+        helpText:
+          type: string
+        validationRules:
+          type: object
+          description: Formly validation rules
+          additionalProperties: true
+          example:
+            min: 0
+            max: 10000000
+        fieldOptions:
+          type: object
+          description: Field-specific options (dropdown values, etc.)
+          additionalProperties: true
+        templateOptions:
+          type: object
+          description: Formly templateOptions
+          additionalProperties: true
+        expressionProperties:
+          type: object
+          description: Formly dynamic expressions
+          additionalProperties: true
+
+    UpdateFieldRequest:
+      type: object
+      properties:
+        fieldLabel:
+          type: string
+        displayOrder:
+          type: integer
+        isRequired:
+          type: boolean
+        isConditional:
+          type: boolean
+        defaultValue:
+          type: string
+        placeholder:
+          type: string
+        helpText:
+          type: string
+        validationRules:
+          type: object
+        fieldOptions:
+          type: object
+        templateOptions:
+          type: object
+
+    FieldResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        fieldKey:
+          type: string
+        fieldLabel:
+          type: string
+        fieldType:
+          type: string
+        inputType:
+          type: string
+        displayOrder:
+          type: integer
+        isRequired:
+          type: boolean
+        isConditional:
+          type: boolean
+        defaultValue:
+          type: string
+        placeholder:
+          type: string
+        helpText:
+          type: string
+        validationRules:
+          type: object
+        fieldOptions:
+          type: object
+        templateOptions:
+          type: object
+        expressionProperties:
+          type: object
+        conditionalRules:
+          type: array
+          items:
+            $ref: '#/components/schemas/RuleResponse'
+
+    # ========== ROUTE SCHEMAS ==========
+    CreateRouteRequest:
+      type: object
+      required:
+        - fromPageId
+        - routeType
+      properties:
+        fromPageId:
+          type: integer
+          format: int64
+        toPageId:
+          type: integer
+          format: int64
+        routeType:
+          type: string
+          enum: [NEXT, PREVIOUS, CONDITIONAL, SKIP]
+        condition:
+          type: string
+          description: JavaScript expression for conditional routes
+        priority:
+          type: integer
+          default: 0
+        isActive:
+          type: boolean
+          default: true
+
+    UpdateRouteRequest:
+      type: object
+      properties:
+        toPageId:
+          type: integer
+          format: int64
+        routeType:
+          type: string
+          enum: [NEXT, PREVIOUS, CONDITIONAL, SKIP]
+        condition:
+          type: string
+        priority:
+          type: integer
+        isActive:
+          type: boolean
+
+    RouteResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        fromPageId:
+          type: integer
+          format: int64
+        fromPageKey:
+          type: string
+        toPageId:
+          type: integer
+          format: int64
+        toPageKey:
+          type: string
+        routeType:
+          type: string
+        condition:
+          type: string
+        priority:
+          type: integer
+        isActive:
+          type: boolean
+
+    # ========== RULE SCHEMAS ==========
+    CreateRuleRequest:
+      type: object
+      required:
+        - sourceFieldKey
+        - operator
+        - action
+      properties:
+        sourceFieldKey:
+          type: string
+          example: "employment_type"
+        operator:
+          type: string
+          enum: [EQUALS, NOT_EQUALS, GREATER_THAN, LESS_THAN, GREATER_THAN_OR_EQUAL, LESS_THAN_OR_EQUAL, IN, NOT_IN, CONTAINS, IS_EMPTY, IS_NOT_EMPTY, MATCHES_REGEX]
+        comparisonValue:
+          type: string
+          example: "SELF_EMPLOYED"
+        action:
+          type: string
+          enum: [SHOW, HIDE, ENABLE, DISABLE, REQUIRE, OPTIONAL]
+        priority:
+          type: integer
+          default: 0
+
+    UpdateRuleRequest:
+      type: object
+      properties:
+        sourceFieldKey:
+          type: string
+        operator:
+          type: string
+        comparisonValue:
+          type: string
+        action:
+          type: string
+        priority:
+          type: integer
+
+    RuleResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        sourceFieldKey:
+          type: string
+        operator:
+          type: string
+        comparisonValue:
+          type: string
+        action:
+          type: string
+        priority:
+          type: integer
+        targetFieldKey:
+          type: string
+
+    # ========== VERSION SCHEMAS ==========
+    VersionResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        version:
+          type: integer
+        versionNotes:
+          type: string
+        snapshotData:
+          type: object
+          description: Complete form configuration as JSON
+        tags:
+          type: array
+          items:
+            type: string
+        createdBy:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    # ========== PRODUCT SCHEMAS ==========
+    CreateProductConfigRequest:
+      type: object
+      required:
+        - productCode
+        - productName
+        - formId
+      properties:
+        productCode:
+          type: string
+          example: "PERSONAL_LOAN"
+        productName:
+          type: string
+          example: "Personal Loan"
+        formId:
+          type: integer
+          format: int64
+        isActive:
+          type: boolean
+          default: true
+        configSettings:
+          type: object
+          additionalProperties: true
+
+    UpdateProductConfigRequest:
+      type: object
+      properties:
+        productName:
+          type: string
+        formId:
+          type: integer
+          format: int64
+        isActive:
+          type: boolean
+        configSettings:
+          type: object
+
+    ProductConfigResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        productCode:
+          type: string
+        productName:
+          type: string
+        formId:
+          type: integer
+          format: int64
+        formType:
+          type: string
+        isActive:
+          type: boolean
+        configSettings:
+          type: object
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    # ========== ERROR SCHEMAS ==========
+    ErrorResponse:
+      type: object
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        status:
+          type: integer
+        error:
+          type: string
+        message:
+          type: string
+        path:
+          type: string
+
+    ValidationErrorResponse:
+      type: object
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        status:
+          type: integer
+        error:
+          type: string
+        message:
+          type: string
+        path:
+          type: string
+        validationErrors:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+              message:
+                type: string
+              rejectedValue:
+                type: object
+
+  responses:
+    UnauthorizedError:
+      description: Authentication required
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+            
+    ForbiddenError:
+      description: Insufficient permissions
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+            
+    NotFoundError:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+            
+    BadRequestError:
+      description: Invalid request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ValidationErrorResponse'

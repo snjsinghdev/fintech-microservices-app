@@ -1,0 +1,64 @@
+# Node modules
+**/node_modules/
+**/dist/
+**/.angular/
+
+# Build outputs
+**/target/
+**/build/
+**/.mvn/
+
+# IDE
+**/.idea/
+**/.vscode/
+**/*.iml
+**/.project
+**/.classpath
+**/.settings/
+
+# Logs
+**/*.log
+**/logs/
+
+# OS
+**/.DS_Store
+**/Thumbs.db
+
+# Environment
+**/.env
+**/.env.local
+
+# Docker volumes
+**/data/
+**/postgres-data/
+
+# Temporary files
+**/*.tmp
+**/*.swp
+**/*.swo
+**/~*
+
+# Package files
+**/*.jar
+**/*.war
+**/*.ear
+
+# Maven
+**/.mvn/wrapper/maven-wrapper.jar
+
+# Angular
+**/npm-debug.log
+**/yarn-error.log
+**/.npmrc
+
+# Test coverage
+**/coverage/
+
+# Compiled TypeScript
+**/*.js.map
+**/*.d.ts
+
+# SQL temp files
+**/*.sql.bak
+fix-password.sql
+create-admin.sql

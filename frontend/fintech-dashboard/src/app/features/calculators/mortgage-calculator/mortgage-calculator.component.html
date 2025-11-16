@@ -1,0 +1,154 @@
+<div class="calculator-container">
+  <div class="calculator-header">
+    <h1>Mortgage Calculator</h1>
+    <p class="subtitle">Calculate your monthly mortgage payment including taxes and insurance</p>
+  </div>
+
+  <div class="calculator-content">
+    <div class="calculator-form">
+      <form [formGroup]="calculatorForm" (ngSubmit)="calculate()">
+        <div class="form-group">
+          <label for="homePrice">Home Price ($)</label>
+          <input 
+            type="number" 
+            id="homePrice" 
+            formControlName="homePrice" 
+            class="form-control"
+            placeholder="Enter home price">
+          <div class="error" *ngIf="calculatorForm.get('homePrice')?.invalid && calculatorForm.get('homePrice')?.touched">
+            <small>Home price must be at least $50,000</small>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="downPayment">Down Payment ($)</label>
+          <input 
+            type="number" 
+            id="downPayment" 
+            formControlName="downPayment" 
+            class="form-control"
+            placeholder="Enter down payment">
+          <p class="helper-text" *ngIf="calculatorForm.value.homePrice">
+            Down payment: {{ downPaymentPercent | number:'1.1-1' }}% • Loan amount: {{ loanAmount | currency }}
+          </p>
+          <div class="error" *ngIf="calculatorForm.get('downPayment')?.invalid && calculatorForm.get('downPayment')?.touched">
+            <small>Down payment is required</small>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="interestRate">Annual Interest Rate (%)</label>
+          <input 
+            type="number" 
+            id="interestRate" 
+            formControlName="interestRate" 
+            class="form-control"
+            step="0.1"
+            placeholder="Enter interest rate">
+          <div class="error" *ngIf="calculatorForm.get('interestRate')?.invalid && calculatorForm.get('interestRate')?.touched">
+            <small>Interest rate must be between 0% and 15%</small>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="loanTerm">Loan Term</label>
+          <select id="loanTerm" formControlName="loanTerm" class="form-control">
+            <option value="15">15 years</option>
+            <option value="20">20 years</option>
+            <option value="30">30 years</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="propertyTax">Annual Property Tax ($)</label>
+          <input 
+            type="number" 
+            id="propertyTax" 
+            formControlName="propertyTax" 
+            class="form-control"
+            placeholder="Enter annual property tax">
+          <div class="error" *ngIf="calculatorForm.get('propertyTax')?.invalid && calculatorForm.get('propertyTax')?.touched">
+            <small>Property tax is required</small>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="homeInsurance">Annual Home Insurance ($)</label>
+          <input 
+            type="number" 
+            id="homeInsurance" 
+            formControlName="homeInsurance" 
+            class="form-control"
+            placeholder="Enter annual home insurance">
+          <div class="error" *ngIf="calculatorForm.get('homeInsurance')?.invalid && calculatorForm.get('homeInsurance')?.touched">
+            <small>Home insurance is required</small>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="calculatorForm.invalid">
+            Calculate
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="reset()">
+            Reset
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div class="calculator-results" *ngIf="calculated">
+      <h2>Results</h2>
+      
+      <div class="result-card highlight">
+        <div class="result-label">Total Monthly Payment</div>
+        <div class="result-value">{{ totalMonthlyPayment | currency }}</div>
+      </div>
+
+      <div class="payment-breakdown">
+        <h3>Monthly Payment Breakdown</h3>
+        <div class="breakdown-item">
+          <span class="label">Principal & Interest:</span>
+          <span class="value">{{ monthlyPayment | currency }}</span>
+        </div>
+        <div class="breakdown-item">
+          <span class="label">Property Tax:</span>
+          <span class="value">{{ monthlyPropertyTax | currency }}</span>
+        </div>
+        <div class="breakdown-item">
+          <span class="label">Home Insurance:</span>
+          <span class="value">{{ monthlyInsurance | currency }}</span>
+        </div>
+      </div>
+
+      <div class="result-card">
+        <div class="result-label">Total Loan Payment</div>
+        <div class="result-value">{{ totalPayment | currency }}</div>
+      </div>
+
+      <div class="result-card">
+        <div class="result-label">Total Interest Paid</div>
+        <div class="result-value">{{ totalInterest | currency }}</div>
+      </div>
+
+      <div class="result-summary">
+        <h3>Loan Summary</h3>
+        <div class="summary-item">
+          <span class="label">Home Price:</span>
+          <span class="value">{{ calculatorForm.value.homePrice | currency }}</span>
+        </div>
+        <div class="summary-item">
+          <span class="label">Down Payment:</span>
+          <span class="value">{{ calculatorForm.value.downPayment | currency }} ({{ downPaymentPercent | number:'1.1-1' }}%)</span>
+        </div>
+        <div class="summary-item">
+          <span class="label">Loan Amount:</span>
+          <span class="value">{{ loanAmount | currency }}</span>
+        </div>
+        <div class="summary-item">
+          <span class="label">Loan Term:</span>
+          <span class="value">{{ calculatorForm.value.loanTerm }} years</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,73 @@
+.dynamic-form-container {
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.loading-spinner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  
+  p {
+    margin-top: 16px;
+    color: rgba(0, 0, 0, 0.6);
+    font-size: 14px;
+  }
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.error-message {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  background-color: #ffebee;
+  border-radius: 4px;
+  color: #c62828;
+  
+  mat-icon {
+    color: #c62828;
+  }
+  
+  p {
+    margin: 0;
+  }
+}
+
+// Formly layout utilities
+:host ::ng-deep {
+  .formly-row {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  
+  .formly-col-2 { flex: 0 0 calc(16.666% - 13.33px); }
+  .formly-col-3 { flex: 0 0 calc(25% - 12px); }
+  .formly-col-4 { flex: 0 0 calc(33.333% - 10.67px); }
+  .formly-col-6 { flex: 0 0 calc(50% - 8px); }
+  .formly-col-8 { flex: 0 0 calc(66.666% - 5.33px); }
+  .formly-col-12 { flex: 0 0 100%; }
+  
+  // Responsive
+  @media (max-width: 768px) {
+    .formly-col-2,
+    .formly-col-3,
+    .formly-col-4,
+    .formly-col-6,
+    .formly-col-8 {
+      flex: 0 0 100%;
+    }
+  }
+}

@@ -1,0 +1,102 @@
+<div class="calculator-container">
+  <div class="calculator-header">
+    <h1>Loan Calculator</h1>
+    <p class="subtitle">Calculate your loan payments and total interest</p>
+  </div>
+
+  <div class="calculator-content">
+    <div class="calculator-form">
+      <form [formGroup]="calculatorForm" (ngSubmit)="calculate()">
+        <div class="form-group">
+          <label for="loanAmount">Loan Amount ($)</label>
+          <input 
+            type="number" 
+            id="loanAmount" 
+            formControlName="loanAmount" 
+            class="form-control"
+            placeholder="Enter loan amount">
+          <div class="error" *ngIf="calculatorForm.get('loanAmount')?.invalid && calculatorForm.get('loanAmount')?.touched">
+            <small>Loan amount must be at least $1,000</small>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="interestRate">Annual Interest Rate (%)</label>
+          <input 
+            type="number" 
+            id="interestRate" 
+            formControlName="interestRate" 
+            class="form-control"
+            step="0.1"
+            placeholder="Enter interest rate">
+          <div class="error" *ngIf="calculatorForm.get('interestRate')?.invalid && calculatorForm.get('interestRate')?.touched">
+            <small>Interest rate must be between 0% and 30%</small>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="loanTerm">Loan Term (Years)</label>
+          <input 
+            type="number" 
+            id="loanTerm" 
+            formControlName="loanTerm" 
+            class="form-control"
+            placeholder="Enter loan term">
+          <div class="error" *ngIf="calculatorForm.get('loanTerm')?.invalid && calculatorForm.get('loanTerm')?.touched">
+            <small>Loan term must be between 1 and 30 years</small>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="calculatorForm.invalid">
+            Calculate
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="reset()">
+            Reset
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div class="calculator-results" *ngIf="calculated">
+      <h2>Results</h2>
+      
+      <div class="result-card highlight">
+        <div class="result-label">Monthly Payment</div>
+        <div class="result-value">{{ monthlyPayment | currency }}</div>
+      </div>
+
+      <div class="result-card">
+        <div class="result-label">Total Payment</div>
+        <div class="result-value">{{ totalPayment | currency }}</div>
+      </div>
+
+      <div class="result-card">
+        <div class="result-label">Total Interest</div>
+        <div class="result-value">{{ totalInterest | currency }}</div>
+      </div>
+
+      <div class="result-breakdown">
+        <h3>Payment Breakdown</h3>
+        <div class="breakdown-bar">
+          <div class="bar-section principal" [style.width.%]="(calculatorForm.value.loanAmount / totalPayment) * 100">
+            <span>Principal</span>
+          </div>
+          <div class="bar-section interest" [style.width.%]="(totalInterest / totalPayment) * 100">
+            <span>Interest</span>
+          </div>
+        </div>
+        <div class="breakdown-legend">
+          <div class="legend-item">
+            <span class="legend-color principal"></span>
+            <span>Principal: {{ calculatorForm.value.loanAmount | currency }}</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-color interest"></span>
+            <span>Interest: {{ totalInterest | currency }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

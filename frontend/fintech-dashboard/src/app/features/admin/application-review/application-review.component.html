@@ -1,0 +1,86 @@
+<div class="review-container">
+  <div class="review-header">
+    <h1>Application Review</h1>
+    <p class="subtitle">Review and manage pending applications</p>
+  </div>
+
+  <div class="filters">
+    <div class="filter-group">
+      <label for="status">Status:</label>
+      <select id="status" [(ngModel)]="selectedStatus" (change)="onStatusChange()" class="filter-select">
+        <option *ngFor="let option of statusOptions" [value]="option.value">
+          {{ option.label }}
+        </option>
+      </select>
+    </div>
+
+    <div class="filter-group search-group">
+      <label for="search">Search:</label>
+      <input 
+        type="text" 
+        id="search" 
+        [(ngModel)]="searchTerm" 
+        (input)="onSearch()"
+        placeholder="Search by name or type..."
+        class="search-input">
+    </div>
+  </div>
+
+  <div class="applications-table" *ngIf="!loading">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Applicant</th>
+          <th>Type</th>
+          <th>Amount</th>
+          <th>Status</th>
+          <th>Submitted</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let app of filteredApplications">
+          <td>{{ app.id }}</td>
+          <td>{{ app.applicantName }}</td>
+          <td>{{ formatApplicationType(app.type) }}</td>
+          <td>{{ app.amount | currency }}</td>
+          <td>
+            <span class="status-badge" [class]="getStatusClass(app.status)">
+              {{ app.status.replace('_', ' ') }}
+            </span>
+          </td>
+          <td>{{ app.submittedDate | date: 'short' }}</td>
+          <td class="actions-cell">
+            <button 
+              *ngIf="app.status === 'PENDING' || app.status === 'UNDER_REVIEW'"
+              class="btn btn-view"
+              [routerLink]="['/applications/status', app.id]">
+              View
+            </button>
+            <button 
+              *ngIf="app.status === 'PENDING' || app.status === 'UNDER_REVIEW'"
+              class="btn btn-approve"
+              (click)="approveApplication(app.id)">
+              Approve
+            </button>
+            <button 
+              *ngIf="app.status === 'PENDING' || app.status === 'UNDER_REVIEW'"
+              class="btn btn-reject"
+              (click)="rejectApplication(app.id)">
+              Reject
+            </button>
+          </td>
+        </tr>
+        <tr *ngIf="filteredApplications.length === 0">
+          <td colspan="7" class="no-data">No applications found</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="loading-spinner" *ngIf="loading">
+    <div class="spinner"></div>
+    <p>Loading applications...</p>
+  </div>
+</div>

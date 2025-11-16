@@ -1,0 +1,79 @@
+<div class="status-container">
+  <div class="status-header">
+    <a routerLink="/applications" class="back-link">← Back to Applications</a>
+    <h1>Application Status</h1>
+  </div>
+
+  <div class="status-content" *ngIf="!loading && application">
+    <div class="application-summary">
+      <div class="summary-header">
+        <h2>{{ formatApplicationType(application.type) }}</h2>
+        <span class="status-badge" [class]="getStatusClass(application.status)">
+          {{ application.status.replace('_', ' ') }}
+        </span>
+      </div>
+      <div class="summary-details">
+        <div class="detail-item">
+          <span class="label">Application ID:</span>
+          <span class="value">{{ application.id }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">Applicant:</span>
+          <span class="value">{{ application.applicantName }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">Amount:</span>
+          <span class="value">{{ application.amount | currency }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">Submitted:</span>
+          <span class="value">{{ application.submittedDate | date: 'medium' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="status-timeline">
+      <h2>Application Progress</h2>
+      <div class="timeline">
+        <div *ngFor="let step of statusSteps; let last = last" class="timeline-step" [class.completed]="step.completed">
+          <div class="step-marker">
+            <div class="step-icon">{{ step.icon }}</div>
+          </div>
+          <div class="step-content">
+            <h3>{{ step.label }}</h3>
+            <p *ngIf="step.completed">Completed</p>
+            <p *ngIf="!step.completed">Pending</p>
+          </div>
+          <div class="step-line" *ngIf="!last"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="status-comments" *ngIf="application.comments">
+      <h2>Comments</h2>
+      <div class="comments-box">
+        <p>{{ application.comments }}</p>
+      </div>
+    </div>
+
+    <div class="required-documents">
+      <h2>Required Documents</h2>
+      <div class="documents-list">
+        <div *ngFor="let doc of application.documents" class="document-item">
+          <div class="doc-info">
+            <h4>{{ doc.name }}</h4>
+            <span class="doc-status" [class]="doc.status">{{ doc.status }}</span>
+          </div>
+          <div class="doc-date" *ngIf="doc.date">
+            {{ doc.date | date: 'short' }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="loading-spinner" *ngIf="loading">
+    <div class="spinner"></div>
+    <p>Loading application details...</p>
+  </div>
+</div>

@@ -1,0 +1,129 @@
+<div class="application-container">
+  <div class="application-header">
+    <a routerLink="/applications" class="back-link">← Back to Applications</a>
+    <h1>Credit Card Application</h1>
+    <p class="subtitle">Apply for a new credit card with competitive rates</p>
+  </div>
+
+  <form [formGroup]="applicationForm" (ngSubmit)="onSubmit()" class="application-form">
+    <div class="form-section">
+      <h2>Card Information</h2>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label for="cardType">Card Type</label>
+          <select id="cardType" formControlName="cardType" class="form-control">
+            <option value="">Select card type</option>
+            <option value="rewards">Rewards Card</option>
+            <option value="cashback">Cashback Card</option>
+            <option value="travel">Travel Card</option>
+            <option value="student">Student Card</option>
+            <option value="business">Business Card</option>
+          </select>
+          <div class="error" *ngIf="applicationForm.get('cardType')?.invalid && applicationForm.get('cardType')?.touched">
+            <small>Card type is required</small>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="requestedCreditLimit">Requested Credit Limit</label>
+          <input 
+            type="number" 
+            id="requestedCreditLimit" 
+            formControlName="requestedCreditLimit" 
+            class="form-control"
+            placeholder="Enter requested limit">
+          <div class="error" *ngIf="applicationForm.get('requestedCreditLimit')?.invalid && applicationForm.get('requestedCreditLimit')?.touched">
+            <small>Credit limit must be at least $500</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h2>Financial Information</h2>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label for="annualIncome">Annual Income</label>
+          <input 
+            type="number" 
+            id="annualIncome" 
+            formControlName="annualIncome" 
+            class="form-control"
+            placeholder="Enter annual income">
+          <div class="error" *ngIf="applicationForm.get('annualIncome')?.invalid && applicationForm.get('annualIncome')?.touched">
+            <small>Annual income is required</small>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="employmentStatus">Employment Status</label>
+          <select id="employmentStatus" formControlName="employmentStatus" class="form-control">
+            <option value="">Select status</option>
+            <option value="employed">Employed</option>
+            <option value="self_employed">Self-Employed</option>
+            <option value="student">Student</option>
+            <option value="retired">Retired</option>
+            <option value="unemployed">Unemployed</option>
+          </select>
+          <div class="error" *ngIf="applicationForm.get('employmentStatus')?.invalid && applicationForm.get('employmentStatus')?.touched">
+            <small>Employment status is required</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="housingStatus">Housing Status</label>
+          <select id="housingStatus" formControlName="housingStatus" class="form-control">
+            <option value="">Select status</option>
+            <option value="own">Own</option>
+            <option value="rent">Rent</option>
+            <option value="other">Other</option>
+          </select>
+          <div class="error" *ngIf="applicationForm.get('housingStatus')?.invalid && applicationForm.get('housingStatus')?.touched">
+            <small>Housing status is required</small>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="monthlyHousingPayment">Monthly Housing Payment</label>
+          <input 
+            type="number" 
+            id="monthlyHousingPayment" 
+            formControlName="monthlyHousingPayment" 
+            class="form-control"
+            placeholder="Enter monthly payment">
+          <div class="error" *ngIf="applicationForm.get('monthlyHousingPayment')?.invalid && applicationForm.get('monthlyHousingPayment')?.touched">
+            <small>Monthly housing payment is required</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="creditScore">Credit Score</label>
+        <input 
+          type="number" 
+          id="creditScore" 
+          formControlName="creditScore" 
+          class="form-control"
+          placeholder="Enter credit score (300-850)">
+        <div class="error" *ngIf="applicationForm.get('creditScore')?.invalid && applicationForm.get('creditScore')?.touched">
+          <small>Valid credit score (300-850) is required</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="error-message" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+    <div class="form-actions">
+      <button type="button" routerLink="/applications" class="btn btn-secondary">Cancel</button>
+      <button type="submit" class="btn btn-primary" [disabled]="applicationForm.invalid || loading">
+        {{ loading ? 'Submitting...' : 'Submit Application' }}
+      </button>
+    </div>
+  </form>
+</div>

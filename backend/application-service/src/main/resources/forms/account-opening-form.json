@@ -1,0 +1,465 @@
+{
+  "formType": "account-opening",
+  "version": "1.0.0",
+  "fields": [
+    {
+      "fieldGroupClassName": "formly-section",
+      "fieldGroup": [
+        {
+          "type": "stepper",
+          "fieldGroup": [
+            {
+              "templateOptions": {
+                "label": "Personal Information"
+              },
+              "fieldGroup": [
+                {
+                  "className": "formly-row",
+                  "fieldGroup": [
+                    {
+                      "key": "firstName",
+                      "type": "input",
+                      "className": "formly-col-4",
+                      "templateOptions": {
+                        "label": "First Name",
+                        "placeholder": "Enter first name",
+                        "required": true,
+                        "minLength": 2,
+                        "maxLength": 50
+                      },
+                      "validation": {
+                        "messages": {
+                          "required": "First name is required",
+                          "minLength": "First name must be at least 2 characters"
+                        }
+                      }
+                    },
+                    {
+                      "key": "middleName",
+                      "type": "input",
+                      "className": "formly-col-4",
+                      "templateOptions": {
+                        "label": "Middle Name",
+                        "placeholder": "Enter middle name (optional)",
+                        "maxLength": 50
+                      }
+                    },
+                    {
+                      "key": "lastName",
+                      "type": "input",
+                      "className": "formly-col-4",
+                      "templateOptions": {
+                        "label": "Last Name",
+                        "placeholder": "Enter last name",
+                        "required": true,
+                        "minLength": 2,
+                        "maxLength": 50
+                      }
+                    }
+                  ]
+                },
+                {
+                  "className": "formly-row",
+                  "fieldGroup": [
+                    {
+                      "key": "dateOfBirth",
+                      "type": "datepicker",
+                      "className": "formly-col-4",
+                      "templateOptions": {
+                        "label": "Date of Birth",
+                        "placeholder": "Select date",
+                        "required": true,
+                        "datepickerOptions": {
+                          "max": "today"
+                        }
+                      }
+                    },
+                    {
+                      "key": "ssn",
+                      "type": "input",
+                      "className": "formly-col-4",
+                      "templateOptions": {
+                        "label": "Social Security Number",
+                        "placeholder": "XXX-XX-XXXX",
+                        "required": true,
+                        "pattern": "^\\d{3}-\\d{2}-\\d{4}$",
+                        "mask": "000-00-0000"
+                      }
+                    },
+                    {
+                      "key": "phoneNumber",
+                      "type": "input",
+                      "className": "formly-col-4",
+                      "templateOptions": {
+                        "label": "Phone Number",
+                        "placeholder": "XXX-XXX-XXXX",
+                        "required": true,
+                        "pattern": "^\\d{3}-\\d{3}-\\d{4}$",
+                        "mask": "000-000-0000"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "key": "email",
+                  "type": "input",
+                  "templateOptions": {
+                    "label": "Email Address",
+                    "placeholder": "Enter email",
+                    "required": true,
+                    "type": "email"
+                  }
+                }
+              ]
+            },
+            {
+              "templateOptions": {
+                "label": "Address Information"
+              },
+              "fieldGroup": [
+                {
+                  "key": "streetAddress",
+                  "type": "input",
+                  "templateOptions": {
+                    "label": "Street Address",
+                    "placeholder": "Enter street address",
+                    "required": true,
+                    "maxLength": 200
+                  }
+                },
+                {
+                  "className": "formly-row",
+                  "fieldGroup": [
+                    {
+                      "key": "city",
+                      "type": "input",
+                      "className": "formly-col-4",
+                      "templateOptions": {
+                        "label": "City",
+                        "placeholder": "Enter city",
+                        "required": true,
+                        "maxLength": 100
+                      }
+                    },
+                    {
+                      "key": "state",
+                      "type": "select",
+                      "className": "formly-col-4",
+                      "templateOptions": {
+                        "label": "State",
+                        "placeholder": "Select state",
+                        "required": true,
+                        "options": [
+                          { "label": "Alabama", "value": "AL" },
+                          { "label": "Alaska", "value": "AK" },
+                          { "label": "Arizona", "value": "AZ" },
+                          { "label": "California", "value": "CA" },
+                          { "label": "Florida", "value": "FL" },
+                          { "label": "Georgia", "value": "GA" },
+                          { "label": "Illinois", "value": "IL" },
+                          { "label": "New York", "value": "NY" },
+                          { "label": "Texas", "value": "TX" }
+                        ]
+                      }
+                    },
+                    {
+                      "key": "zipCode",
+                      "type": "input",
+                      "className": "formly-col-4",
+                      "templateOptions": {
+                        "label": "ZIP Code",
+                        "placeholder": "XXXXX",
+                        "required": true,
+                        "pattern": "^\\d{5}$",
+                        "mask": "00000"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "className": "formly-row",
+                  "fieldGroup": [
+                    {
+                      "key": "country",
+                      "type": "input",
+                      "className": "formly-col-4",
+                      "templateOptions": {
+                        "label": "Country",
+                        "placeholder": "Enter country",
+                        "required": true
+                      },
+                      "defaultValue": "USA"
+                    },
+                    {
+                      "key": "residenceType",
+                      "type": "select",
+                      "className": "formly-col-4",
+                      "templateOptions": {
+                        "label": "Residence Type",
+                        "placeholder": "Select residence type",
+                        "required": true,
+                        "options": [
+                          { "label": "Own", "value": "Own" },
+                          { "label": "Rent", "value": "Rent" },
+                          { "label": "Other", "value": "Other" }
+                        ]
+                      }
+                    },
+                    {
+                      "key": "yearsAtAddress",
+                      "type": "input",
+                      "className": "formly-col-2",
+                      "templateOptions": {
+                        "label": "Years at Address",
+                        "placeholder": "0",
+                        "type": "number",
+                        "min": 0
+                      }
+                    },
+                    {
+                      "key": "monthsAtAddress",
+                      "type": "input",
+                      "className": "formly-col-2",
+                      "templateOptions": {
+                        "label": "Months",
+                        "placeholder": "0",
+                        "type": "number",
+                        "min": 0,
+                        "max": 11
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "templateOptions": {
+                "label": "Employment Information"
+              },
+              "fieldGroup": [
+                {
+                  "className": "formly-row",
+                  "fieldGroup": [
+                    {
+                      "key": "employmentStatus",
+                      "type": "select",
+                      "className": "formly-col-6",
+                      "templateOptions": {
+                        "label": "Employment Status",
+                        "placeholder": "Select status",
+                        "required": true,
+                        "options": [
+                          { "label": "Employed", "value": "Employed" },
+                          { "label": "Self-Employed", "value": "Self-Employed" },
+                          { "label": "Unemployed", "value": "Unemployed" },
+                          { "label": "Retired", "value": "Retired" },
+                          { "label": "Student", "value": "Student" }
+                        ]
+                      }
+                    },
+                    {
+                      "key": "annualIncome",
+                      "type": "input",
+                      "className": "formly-col-6",
+                      "templateOptions": {
+                        "label": "Annual Income",
+                        "placeholder": "Enter annual income",
+                        "type": "number",
+                        "required": true,
+                        "min": 0,
+                        "addonLeft": {
+                          "text": "$"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "className": "formly-row",
+                  "fieldGroup": [
+                    {
+                      "key": "employer",
+                      "type": "input",
+                      "className": "formly-col-6",
+                      "templateOptions": {
+                        "label": "Employer Name",
+                        "placeholder": "Enter employer name",
+                        "maxLength": 100
+                      },
+                      "hideExpression": "model.employmentStatus !== 'Employed'"
+                    },
+                    {
+                      "key": "occupation",
+                      "type": "input",
+                      "className": "formly-col-6",
+                      "templateOptions": {
+                        "label": "Occupation",
+                        "placeholder": "Enter occupation",
+                        "maxLength": 100
+                      },
+                      "hideExpression": "model.employmentStatus !== 'Employed'"
+                    }
+                  ]
+                },
+                {
+                  "className": "formly-row",
+                  "fieldGroup": [
+                    {
+                      "key": "yearsEmployed",
+                      "type": "input",
+                      "className": "formly-col-6",
+                      "templateOptions": {
+                        "label": "Years Employed",
+                        "placeholder": "0",
+                        "type": "number",
+                        "min": 0
+                      },
+                      "hideExpression": "model.employmentStatus !== 'Employed'"
+                    },
+                    {
+                      "key": "monthsEmployed",
+                      "type": "input",
+                      "className": "formly-col-6",
+                      "templateOptions": {
+                        "label": "Months Employed",
+                        "placeholder": "0",
+                        "type": "number",
+                        "min": 0,
+                        "max": 11
+                      },
+                      "hideExpression": "model.employmentStatus !== 'Employed'"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "templateOptions": {
+                "label": "Account Details"
+              },
+              "fieldGroup": [
+                {
+                  "key": "accountType",
+                  "type": "radio",
+                  "templateOptions": {
+                    "label": "Account Type",
+                    "required": true,
+                    "options": [
+                      { "label": "Checking Account", "value": "CHECKING" },
+                      { "label": "Savings Account", "value": "SAVINGS" },
+                      { "label": "Business Account", "value": "BUSINESS" }
+                    ]
+                  }
+                },
+                {
+                  "key": "initialDeposit",
+                  "type": "input",
+                  "templateOptions": {
+                    "label": "Initial Deposit Amount",
+                    "placeholder": "Enter initial deposit",
+                    "type": "number",
+                    "required": true,
+                    "min": 100,
+                    "addonLeft": {
+                      "text": "$"
+                    },
+                    "description": "Minimum deposit: $100"
+                  }
+                },
+                {
+                  "key": "purposeOfAccount",
+                  "type": "textarea",
+                  "templateOptions": {
+                    "label": "Purpose of Account",
+                    "placeholder": "Describe the purpose of opening this account",
+                    "rows": 3,
+                    "maxLength": 500
+                  }
+                }
+              ]
+            },
+            {
+              "templateOptions": {
+                "label": "Review & Submit"
+              },
+              "fieldGroup": [
+                {
+                  "type": "review-summary",
+                  "templateOptions": {
+                    "label": "Application Summary",
+                    "reviewSections": [
+                      {
+                        "title": "Personal Information",
+                        "fields": ["firstName", "middleName", "lastName", "dateOfBirth", "ssn", "phoneNumber", "email"]
+                      },
+                      {
+                        "title": "Address Information",
+                        "fields": ["streetAddress", "city", "state", "zipCode", "country", "residenceType", "yearsAtAddress", "monthsAtAddress"]
+                      },
+                      {
+                        "title": "Employment Information",
+                        "fields": ["employmentStatus", "annualIncome", "employer", "occupation", "yearsEmployed", "monthsEmployed"]
+                      },
+                      {
+                        "title": "Account Details",
+                        "fields": ["accountType", "initialDeposit", "purposeOfAccount"]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "key": "agreeToTerms",
+                  "type": "checkbox",
+                  "templateOptions": {
+                    "label": "I agree to the Terms and Conditions",
+                    "required": true,
+                    "description": "By checking this box, you agree to our terms of service and privacy policy"
+                  },
+                  "validation": {
+                    "messages": {
+                      "required": "You must agree to the terms and conditions to proceed"
+                    }
+                  }
+                },
+                {
+                  "key": "electronicSignature",
+                  "type": "input",
+                  "templateOptions": {
+                    "label": "Electronic Signature",
+                    "placeholder": "Type your full name",
+                    "required": true,
+                    "description": "By typing your name, you are electronically signing this application"
+                  },
+                  "validators": {
+                    "signature": {
+                      "expression": "(c, f) => !c.value || (f.model.firstName && f.model.lastName && c.value.toLowerCase().includes(f.model.firstName.toLowerCase()) && c.value.toLowerCase().includes(f.model.lastName.toLowerCase()))",
+                      "message": "Signature must match your first and last name"
+                    }
+                  }
+                },
+                {
+                  "type": "disclaimer",
+                  "templateOptions": {
+                    "content": "**Important Notice:** By submitting this application, you authorize us to verify your information with credit bureaus and other financial institutions. Your application will be reviewed within 2-3 business days."
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "model": {
+    "country": "USA",
+    "yearsAtAddress": 0,
+    "monthsAtAddress": 0,
+    "yearsEmployed": 0,
+    "monthsEmployed": 0
+  },
+  "options": {
+    "formState": {
+      "readOnly": false
+    }
+  }
+}

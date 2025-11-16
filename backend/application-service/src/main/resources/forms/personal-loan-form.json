@@ -1,0 +1,158 @@
+{
+  "formType": "personal-loan",
+  "version": "1.0.0",
+  "fields": [
+    {
+      "type": "stepper",
+      "fieldGroup": [
+        {
+          "templateOptions": { "label": "Personal Information" },
+          "fieldGroup": [
+            {
+              "className": "formly-row",
+              "fieldGroup": [
+                { "key": "firstName", "type": "input", "className": "formly-col-6", "templateOptions": { "label": "First Name", "required": true } },
+                { "key": "lastName", "type": "input", "className": "formly-col-6", "templateOptions": { "label": "Last Name", "required": true } }
+              ]
+            },
+            {
+              "className": "formly-row",
+              "fieldGroup": [
+                { "key": "dateOfBirth", "type": "datepicker", "className": "formly-col-4", "templateOptions": { "label": "Date of Birth", "required": true } },
+                { "key": "ssn", "type": "input", "className": "formly-col-4", "templateOptions": { "label": "SSN", "required": true } },
+                { "key": "phoneNumber", "type": "input", "className": "formly-col-4", "templateOptions": { "label": "Phone", "required": true } }
+              ]
+            },
+            { "key": "email", "type": "input", "templateOptions": { "label": "Email", "required": true, "type": "email" } }
+          ]
+        },
+        {
+          "templateOptions": { "label": "Loan Information" },
+          "fieldGroup": [
+            { "key": "loanPurpose", "type": "select", "templateOptions": { "label": "Loan Purpose", "required": true, "options": [{ "label": "Debt Consolidation", "value": "DEBT_CONSOLIDATION" }, { "label": "Home Improvement", "value": "HOME_IMPROVEMENT" }, { "label": "Medical Expenses", "value": "MEDICAL" }, { "label": "Other", "value": "OTHER" }] } },
+            { "key": "purposeDescription", "type": "textarea", "templateOptions": { "label": "Purpose Description", "rows": 3, "maxLength": 500 }, "hideExpression": "model.loanPurpose !== 'OTHER'" },
+            {
+              "className": "formly-row",
+              "fieldGroup": [
+                { "key": "loanAmount", "type": "input", "className": "formly-col-6", "templateOptions": { "label": "Loan Amount", "type": "number", "required": true, "min": 1000, "max": 50000, "addonLeft": { "text": "$" } } },
+                { "key": "termMonths", "type": "select", "className": "formly-col-6", "templateOptions": { "label": "Term", "required": true, "options": [{ "label": "12 months", "value": 12 }, { "label": "24 months", "value": 24 }, { "label": "36 months", "value": 36 }, { "label": "48 months", "value": 48 }, { "label": "60 months", "value": 60 }] } }
+              ]
+            }
+          ]
+        },
+        {
+          "templateOptions": { "label": "Financial Information" },
+          "fieldGroup": [
+            {
+              "className": "formly-row",
+              "fieldGroup": [
+                { "key": "monthlyIncome", "type": "input", "className": "formly-col-4", "templateOptions": { "label": "Monthly Income", "type": "number", "required": true, "min": 0, "addonLeft": { "text": "$" } } },
+                { "key": "monthlyExpenses", "type": "input", "className": "formly-col-4", "templateOptions": { "label": "Monthly Expenses", "type": "number", "min": 0, "addonLeft": { "text": "$" } } },
+                { "key": "existingDebts", "type": "input", "className": "formly-col-4", "templateOptions": { "label": "Existing Debts", "type": "number", "min": 0, "addonLeft": { "text": "$" } } }
+              ]
+            },
+            { "key": "employmentStatus", "type": "select", "templateOptions": { "label": "Employment Status", "required": true, "options": [{ "label": "Employed", "value": "Employed" }, { "label": "Self-Employed", "value": "Self-Employed" }, { "label": "Retired", "value": "Retired" }] } }
+          ]
+        },
+        {
+          "templateOptions": { "label": "Employment Details" },
+          "fieldGroup": [
+            {
+              "className": "formly-row",
+              "fieldGroup": [
+                { "key": "employerName", "type": "input", "className": "formly-col-6", "templateOptions": { "label": "Employer Name", "placeholder": "Enter employer name", "maxLength": 100 }, "hideExpression": "model.employmentStatus === 'Retired'" },
+                { "key": "jobTitle", "type": "input", "className": "formly-col-6", "templateOptions": { "label": "Job Title", "placeholder": "Enter job title", "maxLength": 100 }, "hideExpression": "model.employmentStatus === 'Retired'" }
+              ]
+            },
+            {
+              "className": "formly-row",
+              "fieldGroup": [
+                { "key": "employerAddress", "type": "input", "className": "formly-col-12", "templateOptions": { "label": "Employer Address", "placeholder": "Enter employer address", "maxLength": 200 }, "hideExpression": "model.employmentStatus === 'Retired'" }
+              ]
+            },
+            {
+              "className": "formly-row",
+              "fieldGroup": [
+                { "key": "employerPhone", "type": "input", "className": "formly-col-6", "templateOptions": { "label": "Employer Phone", "placeholder": "XXX-XXX-XXXX", "pattern": "^\\d{3}-\\d{3}-\\d{4}$", "mask": "000-000-0000" }, "hideExpression": "model.employmentStatus === 'Retired'" },
+                { "key": "yearsAtJob", "type": "input", "className": "formly-col-6", "templateOptions": { "label": "Years at Current Job", "type": "number", "min": 0, "placeholder": "0" }, "hideExpression": "model.employmentStatus === 'Retired'" }
+              ]
+            },
+            {
+              "key": "previousEmployer", "type": "input", "templateOptions": { "label": "Previous Employer (if less than 2 years at current job)", "placeholder": "Enter previous employer name", "maxLength": 100 }, "hideExpression": "model.employmentStatus === 'Retired' || model.yearsAtJob >= 2"
+            }
+          ]
+        },
+        {
+          "templateOptions": { "label": "Additional Information" },
+          "fieldGroup": [
+            {
+              "className": "formly-row",
+              "fieldGroup": [
+                { "key": "rentOrOwn", "type": "radio", "className": "formly-col-6", "templateOptions": { "label": "Housing Status", "required": true, "options": [{ "label": "Own", "value": "Own" }, { "label": "Rent", "value": "Rent" }, { "label": "Other", "value": "Other" }] } },
+                { "key": "monthlyHousingPayment", "type": "input", "className": "formly-col-6", "templateOptions": { "label": "Monthly Housing Payment", "type": "number", "required": true, "min": 0, "addonLeft": { "text": "$" } } }
+              ]
+            },
+            {
+              "key": "hasCoApplicant", "type": "checkbox", "templateOptions": { "label": "I have a co-applicant" }
+            },
+            {
+              "key": "coApplicantName", "type": "input", "templateOptions": { "label": "Co-Applicant Full Name", "placeholder": "Enter co-applicant's full name", "maxLength": 100 }, "hideExpression": "!model.hasCoApplicant"
+            },
+            {
+              "key": "coApplicantRelationship", "type": "select", "templateOptions": { "label": "Relationship to Co-Applicant", "placeholder": "Select relationship", "options": [{ "label": "Spouse", "value": "Spouse" }, { "label": "Partner", "value": "Partner" }, { "label": "Parent", "value": "Parent" }, { "label": "Sibling", "value": "Sibling" }, { "label": "Other", "value": "Other" }] }, "hideExpression": "!model.hasCoApplicant"
+            }
+          ]
+        },
+        {
+          "templateOptions": { "label": "Review & Submit" },
+          "fieldGroup": [
+            {
+              "type": "review-summary",
+              "templateOptions": {
+                "label": "Loan Application Summary",
+                "reviewSections": [
+                  {
+                    "title": "Personal Information",
+                    "fields": ["firstName", "lastName", "dateOfBirth", "ssn", "phoneNumber", "email"]
+                  },
+                  {
+                    "title": "Loan Details",
+                    "fields": ["loanPurpose", "purposeDescription", "loanAmount", "termMonths"]
+                  },
+                  {
+                    "title": "Financial Information",
+                    "fields": ["monthlyIncome", "monthlyExpenses", "existingDebts", "employmentStatus"]
+                  },
+                  {
+                    "title": "Employment Details",
+                    "fields": ["employerName", "jobTitle", "employerAddress", "employerPhone", "yearsAtJob"]
+                  },
+                  {
+                    "title": "Additional Information",
+                    "fields": ["rentOrOwn", "monthlyHousingPayment", "hasCoApplicant", "coApplicantName", "coApplicantRelationship"]
+                  }
+                ]
+              }
+            },
+            {
+              "key": "agreeToTerms", "type": "checkbox", "templateOptions": { "label": "I agree to the Loan Terms and Conditions", "required": true, "description": "By checking this box, you agree to our loan terms, interest rates, and payment schedule" }, "validation": { "messages": { "required": "You must agree to the loan terms to proceed" } }
+            },
+            {
+              "key": "agreeToCredit Check", "type": "checkbox", "templateOptions": { "label": "I authorize a credit check", "required": true, "description": "We will perform a hard credit inquiry which may affect your credit score" }, "validation": { "messages": { "required": "Credit check authorization is required" } }
+            },
+            {
+              "key": "electronicSignature", "type": "input", "templateOptions": { "label": "Electronic Signature", "placeholder": "Type your full name", "required": true, "description": "By typing your name, you are electronically signing this loan application" }, "validators": { "signature": { "expression": "(c, f) => !c.value || (f.model.firstName && f.model.lastName && c.value.toLowerCase().includes(f.model.firstName.toLowerCase()) && c.value.toLowerCase().includes(f.model.lastName.toLowerCase()))", "message": "Signature must match your first and last name" } }
+            },
+            {
+              "type": "disclaimer",
+              "templateOptions": {
+                "content": "**Loan Disclosure:** The loan amount, interest rate, and terms are subject to credit approval. Your application will be reviewed within 3-5 business days. Upon approval, you will receive a detailed loan agreement with the final terms."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "model": {}
+}
