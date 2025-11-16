@@ -1,523 +1,522 @@
-# FinTech Microservices Platform
+# Fintech Microservices Application
 
-A production-ready microservices-based financial application demonstrating enterprise architecture patterns with Spring Boot, Angular, and Docker.
+A full-stack fintech application with microservices architecture, dynamic form builder, and multi-page application workflows.
+
+## 🚀 Quick Start
+
+### Prerequisites
+
+- **Docker Desktop** (with Docker Compose)
+- **Node.js** 18+ (for local frontend development)
+- **Java 17+** & **Maven** (for local backend development)
+- **Git**
+
+### One-Command Startup
+
+```powershell
+# Start entire application
+docker-compose -f docker/docker-compose.yml up -d
+
+# Access the application
+# Frontend: http://localhost:4200
+# API Gateway: http://localhost:8080
+```
+
+### Default Credentials
+
+- **SuperAdmin**: `admin@fintech.com` / `password`
 
 ---
 
-## 🚀 Quick Start for New Developers
+## 📋 Architecture
 
-### Prerequisites
-- **Java 17+** - [Download](https://adoptium.net/)
-- **Docker Desktop** - [Download](https://www.docker.com/products/docker-desktop)
-- **Node.js 18+** - [Download](https://nodejs.org/)
-- **Git** - [Download](https://git-scm.com/)
+### Microservices
 
-### Start the Application (3 Simple Steps)
+| Service | Port | Description |
+|---------|------|-------------|
+| **Frontend** | 4200 | Angular 17 + Material UI + Formly |
+| **API Gateway** | 8080 | Spring Cloud Gateway with JWT auth |
+| **Auth Service** | 8081 | User authentication & authorization |
+| **Application Service** | 8086 | Loan & credit card applications |
+| **Form Config Service** | 8087 | Dynamic form builder with admin APIs |
+| **PostgreSQL** | 5432 | Primary database (3 databases) |
+| **Redis** | 6379 | Caching & rate limiting |
+| **RabbitMQ** | 5672, 15672 | Message broker |
+
+### Technology Stack
+
+**Backend:**
+- Spring Boot 3.2.0
+- Spring Cloud Gateway
+- Spring Security + JWT
+- Spring Data JPA
+- PostgreSQL 14
+- Redis 7
+- RabbitMQ 3
+- Docker & Docker Compose
+
+**Frontend:**
+- Angular 17 (Standalone Components)
+- Angular Material
+- @ngx-formly/material (Dynamic Forms)
+- NgRx (State Management)
+- RxJS
+
+---
+
+## 🛠️ Development Setup
+
+### Backend Services
+
+Each service can be run independently:
 
 ```powershell
-# 1. Start infrastructure (PostgreSQL, RabbitMQ, Redis)
-cd e:\demo\docker
-docker-compose -f docker-compose.infrastructure.yml up -d
+# Auth Service
+cd backend/auth-service
+mvn clean install
+mvn spring-boot:run
 
-# 2. Initialize database
-docker exec -i fintech-postgres psql -U postgres < e:\demo\database\scripts\01-create-databases.sql
-docker exec -i fintech-postgres psql -U postgres -d auth_db < e:\demo\database\scripts\02-auth-schema.sql
-docker exec -i fintech-postgres psql -U postgres -d transaction_db < e:\demo\database\scripts\03-transaction-schema.sql
-docker exec -i fintech-postgres psql -U postgres -d account_db < e:\demo\database\scripts\04-account-schema.sql
-docker exec -i fintech-postgres psql -U postgres -d notification_db < e:\demo\database\scripts\05-notification-schema.sql
-docker exec -i fintech-postgres psql -U postgres -d saga_db < e:\demo\database\scripts\06-saga-schema.sql
-docker exec -i fintech-postgres psql -U postgres -d application_db < e:\demo\database\scripts\08-application-schema.sql
-docker exec -i fintech-postgres psql -U postgres < e:\demo\database\scripts\09-form-config-schema.sql
+# Application Service
+cd backend/application-service
+mvn clean install
+mvn spring-boot:run
 
-# 3. Start all services
-cd e:\demo
-docker-compose -f docker\docker-compose.yml up -d --build
+# Form Config Service
+cd backend/form-config-service
+mvn clean install
+mvn spring-boot:run
+
+# API Gateway
+cd backend/api-gateway
+mvn clean install
+mvn spring-boot:run
 ```
 
-**Access the application:** http://localhost:4200
+### Frontend Development
+
+```powershell
+cd frontend/fintech-dashboard
+npm install
+ng serve
+
+# Access at http://localhost:4200
+# Auto-proxies API calls to http://localhost:8080
+```
+
+### Database Access
+
+```powershell
+# Connect to PostgreSQL
+docker exec -it fintech-postgres psql -U postgres -d auth_db
+
+# Available databases:
+# - auth_db (users, roles)
+# - application_db (loan applications)
+# - formconfig_db (dynamic forms)
+```
+
+---
+
+## 🎯 Key Features
+
+### 1. Dynamic Form Builder (SuperAdmin)
+
+- **Visual Form Creation**: Drag-and-drop form builder
+- **Multi-Page Forms**: Complex workflows with progress tracking
+- **Conditional Logic**: Show/hide fields based on rules
+- **Version Control**: Form versioning with rollback capability
+- **Admin APIs**: 35+ REST endpoints for form management
+
+**Access**: Login as SuperAdmin → Admin Dashboard → Form Builder
+
+**API Documentation**: http://localhost:8087/swagger-ui.html
+
+### 2. Multi-Page Application Forms
+
+Pre-configured forms:
+- **Account Opening** (4 pages)
+- **Personal Loan** (5 pages)
+- **Credit Card Application** (5 pages)
+
+All forms use Formly for dynamic rendering and support:
+- Progress tracking
+- Save & resume
+- Field validation
+- Conditional fields
+
+### 3. Authentication & Authorization
+
+- **Roles**: SUPERADMIN, ADMIN, MANAGER, USER
+- **JWT Tokens**: Access + Refresh tokens
+- **BCrypt Password Hashing**
+- **Role-based routing** in frontend
+
+### 4. User Management
+
+- **Create SuperAdmin UI**: `/admin/create-superadmin`
+- **Self-registration**: `/register`
+- **User profiles** with roles
 
 ---
 
 ## 📁 Project Structure
 
 ```
-e:\demo\
-├── backend\
-│   ├── api-gateway\          # API Gateway (Port 8080)
-│   ├── auth-service\         # Authentication (Port 8081)
-│   └── application-service\  # Banking Applications (Port 8086)
-├── frontend\
-│   └── fintech-dashboard\    # Angular UI (Port 4200)
-├── database\
-│   └── scripts\              # SQL initialization scripts
-├── docker\
-│   ├── docker-compose.yml    # Full application stack
-│   └── docker-compose.infrastructure.yml  # Infrastructure only
-└── README.md                 # This file
+fintech-microservices-app/
+├── backend/
+│   ├── api-gateway/           # Spring Cloud Gateway
+│   ├── auth-service/          # Authentication & JWT
+│   ├── application-service/   # Loan applications
+│   └── form-config-service/   # Dynamic form builder
+├── frontend/
+│   └── fintech-dashboard/     # Angular 17 SPA
+├── database/
+│   └── scripts/               # SQL initialization scripts
+├── docker/
+│   ├── docker-compose.yml     # All services
+│   └── docker-compose.infrastructure.yml  # DB + Redis + RabbitMQ only
+└── README.md
 ```
 
 ---
 
-## 🏗️ Architecture Overview
+## 🔧 Configuration
 
-### Microservices
+### Environment Variables
 
-| Service | Port | Purpose | Database |
-|---------|------|---------|----------|
-| **API Gateway** | 8080 | Routes requests, JWT validation | - |
-| **Auth Service** | 8081 | User authentication | auth_db |
-| **Application Service** | 8086 | Banking applications (accounts, loans, credit cards) | application_db |
-| **Form Config Service** | 8087 | Dynamic form builder & configuration | formconfig_db |
-| **Transaction Service** | 8082 | Financial transactions | transaction_db |
-| **Account Service** | 8083 | Account management | account_db |
-| **Notification Service** | 8084 | Notifications | notification_db |
+Edit `docker/docker-compose.yml` or create `.env` files:
 
-### Infrastructure
+```yaml
+# PostgreSQL
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=fintech123
 
-| Component | Port | Credentials |
-|-----------|------|-------------|
-| **PostgreSQL** | 5432 | postgres/fintech123 |
-| **RabbitMQ** | 5672, 15672 | guest/guest |
-| **Redis** | 6379 | - |
+# JWT
+JWT_SECRET=your-secret-key-here
+JWT_EXPIRATION=3600000
 
-### Frontend
+# Redis
+REDIS_HOST=redis
+REDIS_PORT=6379
 
-| Component | Port | Framework |
-|-----------|------|-----------|
-| **Angular Dashboard** | 4200 | Angular 17+ |
+# RabbitMQ
+RABBITMQ_HOST=rabbitmq
+RABBITMQ_PORT=5672
+```
+
+### API Gateway Routes
+
+Routes configured in `backend/api-gateway/src/main/resources/application-docker.yml`:
+
+- `/api/auth/**` → Auth Service (8081)
+- `/api/applications/**` → Application Service (8086)
+- `/api/form-config/**` → Form Config Service (8087)
 
 ---
 
-## 🔑 Demo Credentials
+## 🧪 Testing
 
-| Role | Username | Password |
-|------|----------|----------|
-| Admin | admin | admin123 |
-| User | user | user123 |
+### Test User Creation
+
+```powershell
+# Login as admin
+# Navigate to: http://localhost:4200/admin/create-superadmin
+
+# Or use the registration API:
+curl -X POST http://localhost:8080/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{
+    "username": "testuser",
+    "email": "test@example.com",
+    "password": "Password123!",
+    "firstName": "Test",
+    "lastName": "User",
+    "role": "USER"
+  }'
+```
+
+### Testing Multi-Page Forms
+
+1. Login at http://localhost:4200/login
+2. Navigate to Applications → Account Opening
+3. Fill out the 4-page form with progress tracking
+4. Submit and view in Applications list
+
+### Testing Form Builder
+
+1. Login as SuperAdmin
+2. Go to Admin Dashboard → Form Builder
+3. View existing forms (Account Opening, Personal Loan, Credit Card)
+4. Click Edit to modify or Clone to create new forms
 
 ---
 
-## 🛠️ Development Workflow
+## 📚 API Documentation
 
-### Running Individual Services (Development Mode)
+### Swagger UI Endpoints
 
-**Terminal 1 - Infrastructure:**
-```powershell
-cd e:\demo\docker
-docker-compose -f docker-compose.infrastructure.yml up
-```
+- **Auth Service**: http://localhost:8081/swagger-ui.html
+- **Application Service**: http://localhost:8086/swagger-ui.html
+- **Form Config Service**: http://localhost:8087/swagger-ui.html
 
-**Terminal 2 - API Gateway:**
-```powershell
-cd e:\demo\backend\api-gateway
-mvn spring-boot:run
-```
+### Form Builder Admin API
 
-**Terminal 3 - Auth Service:**
-```powershell
-cd e:\demo\backend\auth-service
-mvn spring-boot:run
-```
+Comprehensive guide: `backend/form-config-service/ADMIN_API_GUIDE.md`
 
-**Terminal 4 - Application Service:**
-```powershell
-cd e:\demo\backend\application-service
-mvn spring-boot:run
-```
+**Key Endpoints:**
 
-**Terminal 5 - Frontend:**
-```powershell
-cd e:\demo\frontend\fintech-dashboard
-npm install
-npm start
-```
+```bash
+# List all forms
+GET /api/admin/forms
 
-### Building Services
+# Create new form
+POST /api/admin/forms
+{
+  "formType": "LOAN_APPLICATION",
+  "formName": "Personal Loan Form",
+  "isMultiPage": true
+}
 
-```powershell
-# Build all backend services
-cd e:\demo\backend\application-service
-mvn clean package -DskipTests
+# Add page to form
+POST /api/admin/forms/{formId}/pages
 
-# Build frontend
-cd e:\demo\frontend\fintech-dashboard
-ng build --configuration production
-```
+# Add field to page
+POST /api/admin/pages/{pageId}/fields
 
-### Running Tests
-
-```powershell
-# Backend tests
-cd e:\demo\backend\application-service
-mvn test
-
-# Frontend tests
-cd e:\demo\frontend\fintech-dashboard
-npm test
-```
-
----
-
-## 📊 Key Features Implemented
-
-### ✅ Banking Applications
-- **Account Opening** - Savings, Checking, Business accounts
-- **Vehicle Loans** - New/Used vehicle financing
-- **Personal Loans** - Debt consolidation, home improvement
-- **Home Equity Loans** - Property-backed loans
-- **Credit Cards** - Platinum, Gold, Standard cards
-
-### ✅ Application Management
-- Submit applications with full validation
-- Document upload (driver's license, proof of income)
-- Application status tracking (Draft, Pending, Approved, Rejected)
-- Admin review and approval workflow
-- Credit score integration
-
-### ✅ Security
-- JWT-based authentication
-- Role-based access control (Admin, User)
-- Password encryption (BCrypt)
-- API Gateway security filters
-
-### ✅ Data Consistency
-- Entity-Database field alignment
-- Proper JPA column mappings
-- BaseApplication pattern for common fields
-- Validated end-to-end data flow
-
----
-
-## 🧪 Testing the Application
-
-### 1. **Submit an Account Opening Application**
-
-1. Navigate to http://localhost:4200
-2. Login with demo credentials
-3. Go to "Applications" → "Open Account"
-4. Fill in the form:
-   - Personal Information (First Name, Last Name, DOB, SSN)
-   - Contact Information (Email, Phone, Address)
-   - Employment Information
-   - Account Type (Checking/Savings)
-5. Click "Submit Application"
-6. Note the application number (e.g., ACC-1763211305627-7CAD4D22)
-http://localhost:4200/admin/create-superadmin
-
-### 2. **Submit a Credit Card Application**
-
-1. Go to "Applications" → "Credit Card"
-2. Fill in required fields
-3. Select card type (Platinum, Gold, Standard)
-4. Submit and verify application number (CCD-...)
-
-### 3. **Submit a Vehicle Loan Application**
-
-1. Go to "Applications" → "Vehicle Loan"
-2. Enter personal and vehicle information
-3. Configure loan terms
-4. Submit and verify application number (VHL-...)
-
-### 4. **Verify in Database**
-
-```powershell
-# Connect to PostgreSQL
-docker exec -it fintech-postgres psql -U postgres -d application_db
-
-# Check applications
-SELECT type, COUNT(*), MAX(application_number) as latest 
-FROM (
-  SELECT 'account' as type, application_number FROM account_applications
-  UNION ALL
-  SELECT 'credit_card', application_number FROM credit_card_applications
-  UNION ALL
-  SELECT 'vehicle_loan', application_number FROM vehicle_loan_applications
-  UNION ALL
-  SELECT 'personal_loan', application_number FROM personal_loan_applications
-  UNION ALL
-  SELECT 'home_equity', application_number FROM home_equity_applications
-) apps
-GROUP BY type;
-
-# Check BaseApplication fields are populated
-SELECT applicant_name, phone_number, requested_amount, status 
-FROM account_applications;
+# Publish form
+POST /api/admin/forms/{formId}/publish
 ```
 
 ---
 
 ## 🐛 Troubleshooting
 
-### Port Already in Use
+### Services Not Starting
 
 ```powershell
-# Find process using port 8080
-netstat -ano | findstr :8080
+# Check container status
+docker ps -a
 
-# Kill process (replace <PID> with actual process ID)
-taskkill /PID <PID> /F
+# View logs
+docker logs auth-service
+docker logs form-config-service
+docker logs fintech-frontend
+
+# Restart all services
+docker-compose -f docker/docker-compose.yml restart
 ```
 
 ### Database Connection Issues
 
 ```powershell
-# Check if PostgreSQL container is running
+# Check if PostgreSQL is running
 docker ps | findstr postgres
 
-# View PostgreSQL logs
-docker logs fintech-postgres
+# Verify database exists
+docker exec -it fintech-postgres psql -U postgres -c "\l"
 
-# Restart PostgreSQL
-docker-compose -f docker\docker-compose.infrastructure.yml restart postgres
-```
-
-### Application Service Startup Errors
-
-```powershell
-# Check application logs
-docker logs application-service --tail 50
-
-# Rebuild and restart
-cd e:\demo\backend\application-service
-mvn clean package -DskipTests
-docker-compose -f e:\demo\docker\docker-compose.yml up -d --build application-service
+# Re-initialize databases
+docker-compose down -v
+docker-compose up -d
 ```
 
 ### Frontend Build Errors
 
 ```powershell
+cd frontend/fintech-dashboard
+
 # Clear cache and reinstall
-cd e:\demo\frontend\fintech-dashboard
-Remove-Item -Recurse -Force node_modules, package-lock.json
-npm cache clean --force
+Remove-Item -Recurse -Force node_modules, .angular
 npm install
+
+# Rebuild
+npm run build
 ```
 
-### "Duplicate Column Mapping" Errors
+### Port Conflicts
 
-This was a known issue that has been **resolved**. If you encounter it:
-- Ensure you're using the latest code
-- BaseApplication should be the only class mapping to `phone_number` column
-- Child entities inherit the `phone` field, they should NOT have their own `phoneNumber` field
+If ports are already in use:
 
----
-
-## 🔗 Useful Links
-
-### Application URLs
-- **Frontend:** http://localhost:4200
-- **API Gateway:** http://localhost:8080
-- **Swagger UI:** http://localhost:8080/swagger-ui.html
-- **RabbitMQ Management:** http://localhost:15672 (guest/guest)
-
-### Health Checks
-- **API Gateway:** http://localhost:8080/actuator/health
-- **Auth Service:** http://localhost:8081/actuator/health
-- **Application Service:** http://localhost:8086/actuator/health
-
-### API Endpoints
-
-**Authentication:**
 ```powershell
-# Register
-curl -X POST http://localhost:8080/api/auth/register `
-  -H "Content-Type: application/json" `
-  -d '{"username":"testuser","email":"test@example.com","password":"Test123!"}'
+# Find process using port
+netstat -ano | findstr :8080
 
-# Login
-curl -X POST http://localhost:8080/api/auth/login `
-  -H "Content-Type: application/json" `
-  -d '{"username":"admin","password":"admin123"}'
+# Kill process
+taskkill /PID <pid> /F
 ```
 
-**Applications:**
+---
+
+## 🚀 Deployment
+
+### Production Build
+
 ```powershell
-# Submit Account Opening
-curl -X POST http://localhost:8086/applications/account `
-  -H "Content-Type: application/json" `
-  -H "X-User-Id: 30" `
-  -d '{"firstName":"John","lastName":"Doe","dateOfBirth":"1990-01-15",...}'
+# Build all services
+docker-compose -f docker/docker-compose.yml build
 
-# Get Application by ID
-curl http://localhost:8086/applications/account/1 `
-  -H "X-User-Id: 30"
-
-# List All Applications
-curl http://localhost:8086/applications/account `
-  -H "X-User-Id: 30"
+# Start in production mode
+docker-compose -f docker/docker-compose.yml up -d
 ```
 
----
+### Environment-Specific Configs
 
-## 🎯 Recent Updates
-
-### 🆕 November 15, 2025 - Form Builder Platform Initiated
-
-**Major Enhancement: Dynamic Form Builder with Formly + NgRx**
-
-We've initiated a major architectural enhancement to transform the application into a fully customizable form builder platform:
-
-#### ✅ Completed:
-- **Formly + NgRx Integration** - Dynamic form generation with centralized state management
-- **Form Configuration Service** - New microservice (Port 8087) for managing form configurations
-- **Database Schema** - Comprehensive schema for multi-page forms with conditional logic
-- **Versioning System** - Full version control for forms with rollback capability
-- **Route Tables** - Multi-page navigation with conditional routing
-- **Conditional Rules** - Show/hide fields/pages based on user input
-- **Product Configurations** - Product-specific form customization
-
-#### 📋 Key Features (In Development):
-- **Superadmin Form Builder** - Visual drag-drop form designer
-- **Multi-page Forms** - Complex forms split across multiple pages
-- **Conditional Logic** - Dynamic field/page visibility
-- **Version Control** - Rollback and audit trail
-- **Product Mapping** - Link forms to specific products (SAVINGS, CHECKING, etc.)
-- **Rule Builder** - Visual interface for creating conditions
-
-#### 📚 Documentation:
-- [Form Builder Implementation Plan](FORM_BUILDER_IMPLEMENTATION_PLAN.md) - Complete roadmap
-- [Formly + NgRx Guide](frontend/fintech-dashboard/FORMLY_NGRX_GUIDE.md) - Usage guide
-- [Implementation Summary](FORMLY_IMPLEMENTATION_SUMMARY.md) - Technical details
-
-**Estimated Completion**: 12-17 days  
-**Status**: Phase 1 (Backend Foundation) in progress
+- Development: `application.yml`
+- Docker: `application-docker.yml`
+- Production: Create `application-prod.yml`
 
 ---
 
-### ✅ November 15, 2025 - End-to-End Testing Complete
+## 🔐 Security Considerations
 
-**All 5 application types tested and working:**
-- ✅ Account Opening (ACC-1763211305627-7CAD4D22)
-- ✅ Credit Card (CCD-1763211350332-1B908F51)
-- ✅ Vehicle Loan (VHL-1763211458023-FD0F611F)
-- ✅ Personal Loan (PRL-1763211482941-E40418E3)
-- ✅ Home Equity (HEQ-1763211680468-2BC5C272)
+### Before Production:
 
-**Key Fixes Applied:**
-- Removed duplicate `phoneNumber` fields from child entities
-- Fixed all services to use `getPhone()` and `setPhone()` methods
-- Cleaned up duplicate database columns created by Hibernate
-- Verified BaseApplication fields (phone, applicantName, requestedAmount) are properly stored
-
-**Architecture Verification:**
-- ✅ Frontend → Entity → Database alignment working perfectly
-- ✅ @Column mappings correct (camelCase → snake_case)
-- ✅ All BaseApplication fields properly inherited and persisted
+1. **Change default passwords** in `docker-compose.yml`
+2. **Update JWT secret** to a strong random value
+3. **Enable HTTPS** for all services
+4. **Configure CORS** to allow only trusted origins
+5. **Set up rate limiting** in API Gateway
+6. **Enable audit logging** in Form Config Service
+7. **Implement proper backup** strategy for PostgreSQL
 
 ---
 
-## 📝 TODO List
+## 📝 Common Tasks
 
-### In Progress
-- [ ] Add comprehensive unit tests for all services
-- [ ] Implement API documentation with Swagger/OpenAPI
-- [ ] Add integration tests
+### Adding a New Microservice
 
-### Planned Features
-- [ ] Transaction Service implementation
-- [ ] Account Service implementation
-- [ ] Notification Service (Email/SMS)
-- [ ] SAGA Orchestrator for distributed transactions
-- [ ] Admin dashboard for application review
-- [ ] Document management (AWS S3 integration)
-- [ ] Credit score integration
-- [ ] Payment processing
+1. Create Spring Boot project in `backend/`
+2. Add Dockerfile
+3. Register in `docker-compose.yml`
+4. Add route in API Gateway configuration
+5. Initialize database schema in `database/scripts/`
 
-### DevOps
-- [ ] CI/CD pipeline with GitHub Actions
-- [ ] Kubernetes deployment manifests
-- [ ] Monitoring with Prometheus/Grafana
-- [ ] Centralized logging with ELK stack
+### Creating a New Form
+
+1. Login as SuperAdmin
+2. Navigate to Form Builder
+3. Click "Create New Form"
+4. Add pages and fields
+5. Configure routing and conditional logic
+6. Publish form
+7. Form becomes available at `/applications/{form-type}`
+
+### Adding a New Role
+
+1. Add to `database/scripts/02-auth-schema.sql`:
+   ```sql
+   INSERT INTO roles (name, description) VALUES ('NEW_ROLE', 'Description');
+   ```
+2. Update `Role.java` entity
+3. Add to frontend `RoleName` enum
+4. Configure access in `role.guard.ts`
 
 ---
 
 ## 🤝 Contributing
 
+### Development Workflow
+
+1. Create feature branch: `git checkout -b feature/your-feature`
+2. Make changes and test locally
+3. Run tests: `mvn test` (backend) or `ng test` (frontend)
+4. Commit with descriptive message
+5. Push and create Pull Request
+
 ### Code Style
-- Follow Spring Boot best practices
-- Use meaningful variable/method names
-- Add comments for complex logic
-- Write unit tests for new features
 
-### Branching Strategy
-- `main` - Production-ready code
-- `develop` - Integration branch
-- `feature/*` - New features
-- `bugfix/*` - Bug fixes
+- **Backend**: Follow Spring Boot best practices
+- **Frontend**: Use Angular style guide
+- **Commits**: Use conventional commits format
 
-### Commit Messages
+---
+
+## 📞 Support & Resources
+
+### Documentation
+
+- **Form Builder Guide**: `backend/form-config-service/ADMIN_API_GUIDE.md`
+- **Formly Guide**: `frontend/fintech-dashboard/FORMLY_NGRX_GUIDE.md`
+- **Docker Compose**: `docker/docker-compose.yml`
+
+### Useful Commands
+
+```powershell
+# View all running containers
+docker ps
+
+# Stop all services
+docker-compose -f docker/docker-compose.yml down
+
+# Remove volumes (clean slate)
+docker-compose -f docker/docker-compose.yml down -v
+
+# View logs for specific service
+docker logs -f auth-service
+
+# Rebuild single service
+docker-compose -f docker/docker-compose.yml build form-config-service
+docker-compose -f docker/docker-compose.yml up -d form-config-service
 ```
-feat: Add vehicle loan application form
-fix: Resolve duplicate phoneNumber mapping issue
-docs: Update README with testing instructions
-refactor: Simplify application service logic
-```
 
 ---
 
-## 📚 API Documentation (Swagger/OpenAPI)
+## 📊 Database Schema
 
-All microservices expose interactive API documentation via Swagger UI. Each service provides a YAML-based OpenAPI 3.0 specification.
+### Auth Database (auth_db)
 
-### Access Swagger UI
+- `users` - User accounts
+- `roles` - Role definitions (SUPERADMIN, ADMIN, MANAGER, USER)
 
-Once services are running, access API documentation:
+### Application Database (application_db)
 
-| Service | Swagger UI URL | API Docs (JSON) |
-|---------|---------------|-----------------|
-| **Application Service** | http://localhost:8086/swagger-ui.html | http://localhost:8086/api-docs |
-| **Auth Service** | http://localhost:8081/swagger-ui.html | http://localhost:8081/api-docs |
-| **API Gateway** | http://localhost:8080/swagger-ui.html | http://localhost:8080/api-docs |
-http://localhost:8086/swagger-ui/index.html
+- `account_applications` - Bank account applications
+- `personal_loan_applications` - Personal loan applications
+- `credit_card_applications` - Credit card applications
+- `vehicle_loan_applications` - Vehicle loan applications
+- `home_equity_applications` - Home equity applications
 
-### API Documentation Features
+### Form Config Database (formconfig_db)
 
-- **Interactive Testing** - Try out API endpoints directly from browser
-- **Request/Response Schemas** - Complete data models with validation rules
-- **Authentication** - Test with `X-User-Id` header
-- **YAML-Based Specs** - Separate specification files in `src/main/resources/openapi/`
-
-### Example: Testing Account Application API
-
-1. Open http://localhost:8086/swagger-ui.html
-2. Navigate to **Account Applications** section
-3. Expand `POST /applications/account`
-4. Click **Try it out**
-5. Add header: `X-User-Id: 30`
-6. Fill in sample request body (examples provided)
-7. Click **Execute** to test
+- `form_definitions` - Form metadata
+- `form_pages` - Multi-page structure
+- `form_fields` - Field configurations
+- `form_routes` - Navigation logic
+- `conditional_rules` - Field visibility rules
+- `form_versions` - Version history
+- `form_audit_log` - Change tracking
 
 ---
 
-## 📞 Support
+## 🎓 Learning Resources
 
-### Getting Help
-1. Check this README and service-specific READMEs
-2. Review existing code patterns in implemented services
-3. Check Docker logs: `docker logs <service-name>`
-4. Verify database schema matches entity definitions
-5. Use Swagger UI to explore API endpoints and test requests
+### Spring Boot Microservices
+- [Spring Cloud Gateway](https://spring.io/projects/spring-cloud-gateway)
+- [Spring Security](https://spring.io/projects/spring-security)
+- [Spring Data JPA](https://spring.io/projects/spring-data-jpa)
 
-### Reporting Issues
-- Provide detailed error messages
-- Include steps to reproduce
-- Attach relevant logs
-- Mention your environment (OS, Java version, Docker version)
+### Angular Development
+- [Angular Documentation](https://angular.io/docs)
+- [Angular Material](https://material.angular.io/)
+- [Formly Forms](https://formly.dev/)
+- [NgRx State Management](https://ngrx.io/)
+
+### Docker & Containerization
+- [Docker Compose](https://docs.docker.com/compose/)
+- [Docker Best Practices](https://docs.docker.com/develop/dev-best-practices/)
 
 ---
 
-## 📄 License
+## 📜 License
 
-This is a demo project for educational purposes.
+MIT License - See LICENSE file for details
 
 ---
 
 ## 👥 Authors
 
-**FinTech Development Team**
+- **snjsinghdev** - Initial work - [GitHub](https://github.com/snjsinghdev)
 
 ---
 
-**Last Updated:** November 15, 2025  
-**Version:** 1.0.0  
-**Status:** ✅ Core Features Complete - All Applications Tested Successfully
+**Happy Coding! 🚀**
